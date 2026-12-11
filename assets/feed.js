@@ -17,9 +17,9 @@
   var here = tabs.findIndex(function (a) { return a.getAttribute('aria-current'); });
   center(here);
 
-  if (!document.querySelector('[data-feed]')) { // 商品ページなど: ロゴや分類から一覧に戻る時も、続きから
+  if (!document.querySelector('[data-feed]')) { // 商品ページなど: 分類から一覧に戻る時も、続きから（ロゴはトップの先頭へ）
     document.addEventListener('click', function (ev) {
-      var a = ev.target.closest('.top a');
+      var a = ev.target.closest('.cats a');
       if (a && a.pathname === get('feed:last')) set('feed:resume', a.pathname);
     });
     return;
@@ -248,7 +248,10 @@
     if (i < 0) return;
     ev.preventDefault();
     if (i === cur && !anim) scrollTo({ top: 0, behavior: calm.matches || scrollY > innerHeight * 6 ? 'auto' : 'smooth' });
-    else go(i, 'push');
+    else {
+      if (a.matches('.logo') && feeds[i]) { feeds[i].y = 0; feeds[i].main.scrollTop = 0; } // ロゴはいつも先頭へ
+      go(i, 'push');
+    }
   });
   addEventListener('popstate', function () {
     var i = tabs.findIndex(function (t) { return t.pathname === location.pathname; });
