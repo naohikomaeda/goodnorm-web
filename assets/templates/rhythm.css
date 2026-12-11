@@ -1,0 +1,7 @@
+/* rhythm: 段の高さを揃え、幅は写真の縦横比で決める。段の計算は layout.js。--rows は 1 段の点数の繰り返し（1 は横長の写真の時だけ全幅） */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap");
+:root{--rows:"2 2 2 1";--gap:10px;--edge:16px;--below:26px}
+body{font-family:"Instrument Sans","Zen Kaku Gothic New",sans-serif}.top{height:52px;padding:0 var(--edge);gap:16px}.logo{font-size:18px;font-weight:600;letter-spacing:-.03em}.cats{gap:16px;font-size:13.5px}
+.tiles{display:flex;flex-wrap:wrap;gap:var(--below) var(--gap);padding:0 var(--edge)}.tile{width:calc(50% - var(--gap)/2)}.cap{padding-top:8px;font-size:12.5px;line-height:1.5}.more{font-size:14px}.foot{padding:24px var(--edge)}
+.info{padding:16px var(--edge) 36px}.pbrand{font-size:13.5px}.info h1{font-size:24px;font-weight:500;letter-spacing:-.025em;line-height:1.25}.price{font-size:14px;padding-top:8px;color:#555}.buy{display:inline-block;background:#111;color:#fff;border-radius:99px;padding:13px 26px}.rel{font-size:15px;font-weight:500;padding:0 var(--edge) 14px}
+@media(min-width:760px){:root{--rows:"4 3 5";--gap:20px;--edge:40px;--below:44px}.top{height:64px;gap:48px}.logo{font-size:21px}.cats{gap:28px;font-size:14px}.cap{font-size:13px;padding-top:10px}.product{display:flex;gap:56px;padding:8px var(--edge) 64px;align-items:flex-end}.gallery{flex:none}.gallery img{width:auto;max-height:calc(100vh - 130px);max-width:62vw}.info{padding:0}.info h1{font-size:40px}.rel{padding-bottom:18px}}
