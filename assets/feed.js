@@ -138,6 +138,10 @@
   var phone = function () { return innerWidth < 760; };
   var idle = window.requestIdleCallback ? function (fn) { requestIdleCallback(fn, { timeout: 800 }); } : function (fn) { setTimeout(fn, 120); };
 
+  // 分類は輪になっている: 右端の次は「すべて」、「すべて」の前は右端
+  function nb(d) { return tabs.length < 3 ? cur + d : (cur + d + tabs.length) % tabs.length; }
+  var tapped = null; // タップで移る時の向き（並び順のとおり。輪の近い方にはしない）
+  function dirTo(i) { return tapped && tapped.i === i ? tapped.dir : i === nb(1) ? 1 : i === nb(-1) ? -1 : i > cur ? 1 : -1; }
   function feed(i) { // 分類 i の一覧（まだなら取りに行く）
     if (feeds[i]) return Promise.resolve(feeds[i]);
     if (!pending[i]) {
@@ -166,18 +170,18 @@
     G.place(f.ul);
     f.main.scrollTop = f.y;
   }
-  function side(i, ms) { if (feeds[i]) shift(feeds[i].main, x + (i > cur ? innerWidth : -innerWidth), ms); }
+  function side(i, ms) { if (feeds[i]) shift(feeds[i].main, x + dirTo(i) * innerWidth, ms); }
   function around() { // 両隣を描いておく。その先は取っておくだけ
     var c = navigator.connection;
     if (!phone() || (c && c.saveData)) return;
-    var at = cur, list = [cur + 1, cur - 1, cur + 2, cur - 2].filter(function (i) { return tabs[i]; });
+    var at = cur, list = [nb(1), nb(-1), nb(2), nb(-2)].filter(function (i) { return tabs[i]; });
     (function next() {
       var i = list.shift();
       if (i === undefined || at !== cur) return;
       feed(i).then(function () { idle(function () {
         if (at !== cur) return;
         if (x || anim || g) { setTimeout(function () { list.unshift(i); next(); }, 300); return; } // 動いている間は何もしない
-        if (Math.abs(i - cur) === 1) mount(i);
+        if (i === nb(1) || i === nb(-1)) mount(i);
         next();
       }); }, next);
     })();
@@ -190,7 +194,7 @@
   function move(px, ms, only) { // 全体を px の位置に
     x = px;
     shift(active.main, px, ms);
-    (only === undefined ? [cur - 1, cur + 1] : [only]).forEach(function (i) { side(i, ms); });
+    (only === undefined ? [nb(-1), nb(1)] : [only]).forEach(function (i) { side(i, ms); });
   }
   function settle(px, ms, only, done) { // px まで滑らせてから done。途中で触られたら、その場で done して続きを受け取る
     if (calm.matches) ms = 0;
@@ -201,8 +205,8 @@
     anim = { end: end, only: only };
   }
   function rest() { // 定位置に戻す（重ね合わせの層も外す）
-    x = 0; shift(active.main, null);
-    [cur - 1, cur + 1].forEach(function (i) { side(i, 0); });
+    x = 0; tapped = null; shift(active.main, null);
+    [nb(-1), nb(1)].forEach(function (i) { side(i, 0); });
   }
   function commit(i, how) {
     var f = feeds[i], old = active;
@@ -215,7 +219,7 @@
     rest();
     scrollTo(0, f.y);
     old.main.scrollTop = old.y;
-    Object.keys(feeds).forEach(function (k) { if (Math.abs(k - cur) > 1 || !phone()) if (+k !== cur) feeds[k].main.remove(); });
+    Object.keys(feeds).forEach(function (k) { k = +k; if (k !== cur && (!phone() || (k !== nb(1) && k !== nb(-1)))) feeds[k].main.remove(); });
     mark(i);
     if (how) history[how + 'State'](null, '', f.path);
     document.title = f.title;
@@ -226,7 +230,8 @@
     if (anim) anim.end();
     if (i === cur) return;
     mark(i);
-    var dir = i > cur ? 1 : -1, W = innerWidth;
+    if (!v) tapped = { i: i, dir: i > cur ? 1 : -1 };
+    var dir = dirTo(i), W = innerWidth;
     if (!phone()) return feed(i).then(function () { commit(i, how); }, function () { location.href = tabs[i].href; });
     var ms = v ? Math.max(170, Math.min(300, (W - Math.abs(x)) / Math.max(Math.abs(v), .9))) : 280, slid = false, got = !!feeds[i];
     var both = function () { if (slid && got && i !== cur) commit(i, how); };
@@ -253,7 +258,7 @@
   // スワイプ。縦のスクロールはブラウザーに任せ、横だけ受け取る（touch-action: pan-y）
   var g = null, ended = 0;
   function drag(px) {
-    var i = cur + (px < 0 ? 1 : -1);
+    var i = nb(px < 0 ? 1 : -1);
     if (!tabs[i]) { mark(cur); return move(px * .25); } // 端は軽く引っ張れるだけ
     if (feeds[i] && !feeds[i].main.isConnected) mount(i);
     move(px);
@@ -286,7 +291,7 @@
     drag(g.px);
   }, { passive: true });
   function finish(v, back, again) { // 指を離した後。v = 速さ（px/ms）。again = 滑っている途中からの続き
-    var px = x, flick = Math.abs(v) > .25 && Math.abs(px) > 14, to = again && flick ? v : px, i = cur + (to < 0 ? 1 : -1);
+    var px = x, flick = Math.abs(v) > .25 && Math.abs(px) > 14, to = again && flick ? v : px, i = nb(to < 0 ? 1 : -1);
     var ok = !back && px && tabs[i] && (flick ? Math.sign(v) === Math.sign(to) : Math.abs(px) > innerWidth * .3);
     if (ok) return go(i, 'replace', v || .1);
     mark(cur);
