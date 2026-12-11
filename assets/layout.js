@@ -14,10 +14,10 @@
   function wall(ul, fresh) {
     var s = ul._wall, lis = Array.from(ul.children);
     if (!lis.length) return;
-    if (!s || fresh) {
+    if (!s || fresh || s.cw !== ul.clientWidth) {
       var cs = getComputedStyle(ul), n = +cs.getPropertyValue('--cols') || 2, gap = px(cs.getPropertyValue('--gap'));
       var pl = px(cs.paddingLeft), w = (ul.clientWidth - pl - px(cs.paddingRight) - gap * (n - 1)) / n;
-      s = ul._wall = { n: n, gap: gap, left: pl, w: w, hs: Array(n).fill(0), done: 0,
+      s = ul._wall = { cw: ul.clientWidth, n: n, gap: gap, left: pl, w: w, hs: Array(n).fill(0), done: 0,
         extra: lis[0].querySelector('.cap').offsetHeight + px(getComputedStyle(lis[0]).paddingBottom) };
     }
     for (; s.done < lis.length; s.done++) {
@@ -45,11 +45,11 @@
     }
     ul.classList.add('ready');
   }
-  function place(ul, fresh) { if (t === 'wall') wall(ul, fresh); else if (t === 'rhythm') rhythm(ul); }
+  function place(ul, fresh) { if (!ul.isConnected) return; if (t === 'wall') wall(ul, fresh); else if (t === 'rhythm') rhythm(ul); }
 
   // 画面のいちばん上に見えている写真（並べ直しや、戻った時の目印）
   function anchor() {
-    var lis = document.querySelectorAll('[data-feed] > li');
+    var lis = document.querySelectorAll('body > .feedpage [data-feed] > li');
     for (var i = 0; i < lis.length; i++) {
       var b = lis[i].getBoundingClientRect();
       if (b.bottom > 60) return { li: lis[i], top: b.top };
@@ -66,7 +66,7 @@
     requestAnimationFrame(function () {
       queued = false; width = document.documentElement.clientWidth;
       var a = scrollY > 0 && anchor();
-      uls.forEach(function (ul) { place(ul, true); });
+      document.querySelectorAll('.tiles').forEach(function (ul) { place(ul, true); });
       if (a) scrollBy(0, a.li.getBoundingClientRect().top - a.top); // 見ていた写真をそのままの位置に
     });
   });
