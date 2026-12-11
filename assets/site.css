@@ -10,8 +10,8 @@
 /* 写真が複数ある商品ページ: スマホは横にスワイプ、PC は 2 列 */
 .gallery.many{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.gallery.many::-webkit-scrollbar{display:none}.gallery.many img{flex:none;width:88%;object-fit:contain;scroll-snap-align:start;margin:0}
 @media(min-width:760px){.product .gallery.many{display:grid;grid-template-columns:repeat(2,minmax(0,400px));gap:8px;align-content:start;overflow:visible}.product .gallery.many img{width:100%;height:auto;max-height:none}.product:has(.many) .info{align-self:start;position:sticky;top:76px}}
-/* 一覧の左右スワイプ（feed.js）。縦はブラウザー、横だけ自前。.pane は横に控えている隣の分類 */
+/* 一覧の左右スワイプ（feed.js）。縦はブラウザー、横だけ自前。.off は横に控えている隣の分類（画面と同じ大きさの箱） */
 html{-webkit-tap-highlight-color:transparent}body{overflow-x:clip}.feedpage{touch-action:pan-y pinch-zoom}.feedpage>.tiles{min-height:60vh}
-.pane{position:absolute;left:0;width:100%;background:#fff;will-change:transform}.ph:active img{opacity:.85}
+.feedpage.off{position:fixed;inset:0;z-index:1;padding-top:44px;overflow:hidden;background:#fff;contain:strict;will-change:transform}.ph:active img{opacity:.85}
 .cats{align-self:stretch}.cats a{display:flex;align-items:center;-webkit-user-select:none;user-select:none}
 .brandpage .bname{margin:0;padding:14px var(--edge,12px);font-size:15px;font-weight:500}

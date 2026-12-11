@@ -1,9 +1,11 @@
 /* wall（標準）: 写真を隙間なく積む。列の割り当ては layout.js。--cols と --gap を変えると密度が変わる */
 :root{--cols:2;--gap:4px;--pad:4px;--edge:10px}
-body{font-family:Inter,"Noto Sans JP",sans-serif}.top{height:44px;padding:0 var(--edge);gap:18px}.logo{font-size:16px;font-weight:600;letter-spacing:-.035em}.cats{gap:16px;font-size:13px}.cats [aria-current]{font-weight:500}
+body{font-family:Inter,"Noto Sans JP",sans-serif}.top{height:44px;padding:0 var(--edge);gap:18px}.logo{font-size:16px;font-weight:600;letter-spacing:-.035em}.cats{gap:16px;font-size:13px}.cats [aria-current]{-webkit-text-stroke:.35px}
 .tiles{columns:var(--cols);column-gap:var(--gap);padding:0 var(--pad)}.tile{break-inside:avoid;padding-bottom:12px}
 /* layout.js が位置を決めた後。並べ直しの一瞬の崩れを見せない */
 .tiles.ready{columns:auto;position:relative}.tiles.ready>.tile{position:absolute;contain:layout style}
+/* 画面から遠い写真は描かない（Chrome 系だけ。Safari は速いスクロールで白く見えることがあるので使わない） */
+@supports not (font:-apple-system-body){.tiles.ready>.tile{content-visibility:auto}}
 .js .tiles:not(.ready){visibility:hidden}
 .cap{padding:5px 4px 0;font-size:11.5px;line-height:1.4;}.more{font-size:13px}.foot{padding:24px var(--edge)}
 .info{padding:14px 12px 28px}.pbrand{font-size:13px;color:#767676}.info h1{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.3}.price{font-size:14px;padding-top:6px}.buy{background:#111;color:#fff}.rel{font-size:13px;font-weight:500;padding:0 var(--edge) 10px}

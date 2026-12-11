@@ -131,80 +131,109 @@
   }
 
   // ---- 3. 分類の移動
+  // 両隣の一覧を、画面の左右の外に先に描いておく（.off = 画面と同じ大きさの箱）。
+  // スワイプ中は横にずらすだけ。終わりは「箱」と「本文」の役を入れ替えるだけで、組み立て直さない。
   if (here < 0) return;
-  var cur = here, pending = {}, pane = null, sliding = false, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  var cur = here, pending = {}, x = 0, anim = null, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  var phone = function () { return innerWidth < 760; };
+  var idle = window.requestIdleCallback ? function (fn) { requestIdleCallback(fn, { timeout: 800 }); } : function (fn) { setTimeout(fn, 120); };
+
   function feed(i) { // 分類 i の一覧（まだなら取りに行く）
     if (feeds[i]) return Promise.resolve(feeds[i]);
     if (!pending[i]) {
       pending[i] = load(tabs[i].href).then(function (doc) {
         var m = document.adoptNode(doc.querySelector('.feedpage'));
-        m.querySelectorAll('img').forEach(function (img, k) { img.decoding = 'async'; if (k > 7) img.loading = 'lazy'; });
+        m.querySelectorAll('img').forEach(function (img, k) { if (k > 7) { img.decoding = 'async'; img.loading = 'lazy'; } });
         return (feeds[i] = new Feed(m, tabs[i].pathname, doc.title));
       });
       pending[i].catch(function () { delete pending[i]; });
     }
     return pending[i];
   }
-  function around() { // 両隣を先に読んでおく
+  function shift(m, px, ms) {
+    m.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.2,.75,.25,1)' : '';
+    m.style.willChange = px === null ? '' : 'transform';
+    m.style.transform = px === null ? '' : 'translate3d(' + px + 'px,0,0)';
+  }
+  function stow(f) { // 箱にする（見ていた位置のまま）
+    f.main.classList.add('off'); f.main.setAttribute('aria-hidden', 'true'); // inert は中身全部の見た目を計算し直して重いので使わない
+  }
+  function mount(i) { // 分類 i を画面の外に置いておく
+    var f = feeds[i];
+    if (!f || i === cur || f.main.isConnected) return;
+    stow(f); side(i, 0);
+    active.main.after(f.main);
+    G.place(f.ul);
+    f.main.scrollTop = f.y;
+  }
+  function side(i, ms) { if (feeds[i]) shift(feeds[i].main, x + (i > cur ? innerWidth : -innerWidth), ms); }
+  function around() { // 両隣を描いておく。その先は取っておくだけ
     var c = navigator.connection;
-    if (here < 0 || (c && c.saveData)) return;
-    [cur + 1, cur - 1].forEach(function (i) { if (tabs[i]) feed(i).catch(function () {}); });
+    if (!phone() || (c && c.saveData)) return;
+    var at = cur, list = [cur + 1, cur - 1, cur + 2, cur - 2].filter(function (i) { return tabs[i]; });
+    (function next() {
+      var i = list.shift();
+      if (i === undefined || at !== cur) return;
+      feed(i).then(function () { idle(function () {
+        if (at !== cur) return;
+        if (x || anim || g) { setTimeout(function () { list.unshift(i); next(); }, 300); return; } // 動いている間は何もしない
+        if (Math.abs(i - cur) === 1) mount(i);
+        next();
+      }); }, next);
+    })();
   }
   function mark(i) {
+    if (tabs[i].getAttribute('aria-current')) return;
     tabs.forEach(function (a, k) { if (k === i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     center(i, !calm.matches);
   }
-  // 隣の一覧を、その分類で見ていた位置のまま横に置く
-  function open(i, dir) {
-    close();
-    var f = feeds[i], el = document.createElement('div');
-    el.className = 'pane';
-    el.style.top = active.main.offsetTop + scrollY - (f ? f.y : 0) + 'px';
-    el.style.minHeight = innerHeight + (f ? f.y : 0) + 'px';
-    pane = { i: i, dir: dir, el: el };
-    active.main.after(el);
-    move(0);
-    var fill = function (f) { if (pane && pane.el === el) { el.appendChild(f.main); G.place(f.ul); } };
-    if (f) fill(f); else feed(i).then(fill, function () {});
+  function move(px, ms, only) { // 全体を px の位置に
+    x = px;
+    shift(active.main, px, ms);
+    (only === undefined ? [cur - 1, cur + 1] : [only]).forEach(function (i) { side(i, ms); });
   }
-  function close() {
-    if (!pane) return;
-    pane.el.remove(); pane = null;
-  }
-  function move(dx) {
-    active.main.style.transform = dx ? 'translate3d(' + dx + 'px,0,0)' : '';
-    if (pane) pane.el.style.transform = 'translate3d(' + (dx + pane.dir * innerWidth) + 'px,0,0)';
-  }
-  function slide(to, ms) { // to まで滑らせる
-    var els = [active.main].concat(pane ? pane.el : []);
+  function settle(px, ms, only, done) { // px まで滑らせてから done。途中で触られたら、その場で done して続きを受け取る
     if (calm.matches) ms = 0;
     void active.main.offsetWidth;
-    els.forEach(function (el) { el.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.22,.8,.3,1)' : ''; });
-    move(to || 0.01);
-    return new Promise(function (ok) { setTimeout(function () { els.forEach(function (el) { el.style.transition = ''; }); ok(); }, ms); });
+    move(px, ms, only);
+    var id = setTimeout(end, ms);
+    function end() { clearTimeout(id); anim = null; done(); }
+    anim = { end: end, only: only };
+  }
+  function rest() { // 定位置に戻す（重ね合わせの層も外す）
+    x = 0; shift(active.main, null);
+    [cur - 1, cur + 1].forEach(function (i) { side(i, 0); });
   }
   function commit(i, how) {
     var f = feeds[i], old = active;
     save();
-    old.y = scrollY; move(0);
-    old.main.replaceWith(f.main); close();
-    f.main.style.transform = '';
-    G.place(f.ul);
+    old.y = scrollY;
+    if (!f.main.isConnected) { active.main.after(f.main); G.place(f.ul); }
+    f.main.classList.remove('off'); f.main.removeAttribute('aria-hidden');
+    stow(old);
     active = f; cur = i;
+    rest();
     scrollTo(0, f.y);
-    document.title = f.title;
+    old.main.scrollTop = old.y;
+    Object.keys(feeds).forEach(function (k) { if (Math.abs(k - cur) > 1 || !phone()) if (+k !== cur) feeds[k].main.remove(); });
+    mark(i);
     if (how) history[how + 'State'](null, '', f.path);
-    f.fails = 0; f.prefetch(); step(); around();
+    document.title = f.title;
+    f.fails = 0;
+    setTimeout(function () { idle(function () { if (active === f) { f.prefetch(); step(); around(); } }); }, 250);
   }
-  function go(i, how) { // 分類 i へ。how = push（タップ） / replace（スワイプ） / なし（戻る）
-    if (sliding || i === cur) return;
-    sliding = true; mark(i);
-    var dir = i > cur ? 1 : -1, phone = innerWidth < 760;
-    feed(i).then(function () {
-      if (!phone) return;
-      if (!pane || pane.i !== i) open(i, dir);
-      return slide(-dir * innerWidth, 260);
-    }).then(function () { commit(i, how); sliding = false; }, function () { location.href = tabs[i].href; });
+  function go(i, how, v) { // 分類 i へ。how = push（タップ） / replace（スワイプ） / なし（戻る）
+    if (anim) anim.end();
+    if (i === cur) return;
+    mark(i);
+    var dir = i > cur ? 1 : -1, W = innerWidth;
+    if (!phone()) return feed(i).then(function () { commit(i, how); }, function () { location.href = tabs[i].href; });
+    var ms = v ? Math.max(170, Math.min(300, (W - Math.abs(x)) / Math.max(Math.abs(v), .9))) : 280, slid = false, got = !!feeds[i];
+    var both = function () { if (slid && got && i !== cur) commit(i, how); };
+    if (got) mount(i);
+    if (got && !x) side(i, 0);
+    settle(-dir * W, ms, i, function () { slid = true; both(); });
+    if (!got) feed(i).then(function () { got = true; both(); }, function () { location.href = tabs[i].href; });
   }
 
   document.querySelector('.top').addEventListener('click', function (ev) {
@@ -213,54 +242,68 @@
     var i = tabs.findIndex(function (t) { return t.pathname === a.pathname; });
     if (i < 0) return;
     ev.preventDefault();
-    if (i === cur) scrollTo({ top: 0, behavior: calm.matches || scrollY > innerHeight * 6 ? 'auto' : 'smooth' });
+    if (i === cur && !anim) scrollTo({ top: 0, behavior: calm.matches || scrollY > innerHeight * 6 ? 'auto' : 'smooth' });
     else go(i, 'push');
   });
   addEventListener('popstate', function () {
     var i = tabs.findIndex(function (t) { return t.pathname === location.pathname; });
-    if (i < 0 || sliding) location.reload(); else go(i);
+    if (i < 0) location.reload(); else go(i);
   });
 
   // スワイプ。縦のスクロールはブラウザーに任せ、横だけ受け取る（touch-action: pan-y）
   var g = null, ended = 0;
+  function drag(px) {
+    var i = cur + (px < 0 ? 1 : -1);
+    if (!tabs[i]) { mark(cur); return move(px * .25); } // 端は軽く引っ張れるだけ
+    if (feeds[i] && !feeds[i].main.isConnected) mount(i);
+    move(px);
+    mark(Math.abs(px) > innerWidth / 2 ? i : cur); // 半分を越えたら、上の分類名も切り替える
+  }
   document.addEventListener('pointerdown', function (ev) {
-    g = null;
-    if (ev.pointerType !== 'touch' || !ev.isPrimary || sliding || restoring || !ev.target.closest('.feedpage')) return;
-    if (ev.clientX < 24 || ev.clientX > innerWidth - 24) return; // 画面の端は「戻る」操作
-    g = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, lx: ev.clientX, lt: ev.timeStamp, v: 0, on: false };
-  });
+    if (ev.pointerType !== 'touch' || !ev.isPrimary || restoring || !ev.target.closest('.feedpage')) { if (!ev.isPrimary && g && g.on) finish(0, true); g = null; return; }
+    var base = 0;
+    if (anim) { // 滑っている途中で触られた。今の位置から続ける
+      var i = anim.only, m = feeds[i] && feeds[i].main, at = m && m.isConnected ? m.getBoundingClientRect().left : 0;
+      var now = active.main.getBoundingClientRect().left;
+      anim.end();
+      base = i === cur ? at : now; // 移り終えた一覧か、戻りかけの一覧の位置
+      if (base) move(base);
+    }
+    if (!base && (ev.clientX < 20 || ev.clientX > innerWidth - 20)) { g = null; return; } // 画面の端は「戻る」操作
+    g = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, base: base, px: base, on: false, log: [[ev.timeStamp, ev.clientX]] };
+  }, { passive: true });
   document.addEventListener('pointermove', function (ev) {
     if (!g || ev.pointerId !== g.id) return;
     var dx = ev.clientX - g.x, dy = ev.clientY - g.y;
     if (!g.on) {
-      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { g = null; return; }
-      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { if (g.base) finish(0, true); g = null; return; }
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy) * 1.1) return;
       g.on = true; g.x = ev.clientX; dx = 0;
     }
-    var dt = ev.timeStamp - g.lt;
-    if (dt > 0) { g.v = .6 * (ev.clientX - g.lx) / dt + .4 * g.v; g.lx = ev.clientX; g.lt = ev.timeStamp; }
-    var dir = dx < 0 ? 1 : -1, i = cur + dir;
-    if (!dx) return;
-    if (!tabs[i]) { close(); move(dx * .25); return; } // 端は軽く引っ張れるだけ
-    if (!pane || pane.i !== i) open(i, dir);
-    move(dx);
-    g.dx = dx;
-  });
+    g.log.push([ev.timeStamp, ev.clientX]);
+    while (g.log.length > 2 && ev.timeStamp - g.log[0][0] > 90) g.log.shift();
+    g.px = g.base + dx;
+    drag(g.px);
+  }, { passive: true });
+  function finish(v, back, again) { // 指を離した後。v = 速さ（px/ms）。again = 滑っている途中からの続き
+    var px = x, flick = Math.abs(v) > .25 && Math.abs(px) > 14, to = again && flick ? v : px, i = cur + (to < 0 ? 1 : -1);
+    var ok = !back && px && tabs[i] && (flick ? Math.sign(v) === Math.sign(to) : Math.abs(px) > innerWidth * .3);
+    if (ok) return go(i, 'replace', v || .1);
+    mark(cur);
+    if (px) settle(0, 220, undefined, function () { rest(); step(); });
+  }
   function release(ev) {
     if (!g || ev.pointerId !== g.id) return;
-    var d = g; g = null;
-    if (!d.on) return;
+    var d = g, first = d.log[0], last = d.log[d.log.length - 1]; g = null;
+    if (!d.on) { if (d.base) finish(0, true); return; }
     ended = Date.now();
-    var dx = ev.clientX - d.x, fresh = ev.timeStamp - d.lt < 80, v = fresh ? d.v : 0;
-    if (ev.type === 'pointercancel') dx = d.dx || 0;
-    var flick = Math.abs(v) > .35 && Math.abs(dx) > 24;
-    var ok = pane && Math.sign(dx) === -pane.dir && (flick ? Math.sign(v) === -pane.dir : Math.abs(dx) > innerWidth * .35);
-    if (ok) go(pane.i, 'replace');
-    else { sliding = true; slide(0, 220).then(function () { close(); active.main.style.transform = ''; sliding = false; step(); }); }
+    var v = ev.timeStamp - last[0] < 80 && last[0] > first[0] ? (last[1] - first[1]) / (last[0] - first[0]) : 0;
+    finish(v, false, !!d.base);
   }
   document.addEventListener('pointerup', release);
   document.addEventListener('pointercancel', release);
+  document.addEventListener('dragstart', function (ev) { if (g) ev.preventDefault(); });
   document.addEventListener('click', function (ev) { // スワイプの終わりを、商品を押したことにしない
-    if (Date.now() - ended < 400) { ev.preventDefault(); ev.stopPropagation(); }
+    if (Date.now() - ended < 120) { ev.preventDefault(); ev.stopPropagation(); }
   }, true);
 })();

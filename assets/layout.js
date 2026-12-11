@@ -25,6 +25,7 @@
       li.style.width = s.w + 'px';
       li.style.left = s.left + k * (s.w + s.gap) + 'px';
       li.style.top = s.hs[k] + 'px';
+      li.style.height = h + s.extra + 'px';
       s.hs[k] += h + s.extra;
     }
     ul.style.height = Math.max.apply(0, s.hs) + 'px';
@@ -49,7 +50,7 @@
 
   // 画面のいちばん上に見えている写真（並べ直しや、戻った時の目印）
   function anchor() {
-    var lis = document.querySelectorAll('body > .feedpage [data-feed] > li');
+    var lis = document.querySelectorAll('body > .feedpage:not(.off) [data-feed] > li');
     for (var i = 0; i < lis.length; i++) {
       var b = lis[i].getBoundingClientRect();
       if (b.bottom > 60) return { li: lis[i], top: b.top };
