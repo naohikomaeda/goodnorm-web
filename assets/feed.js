@@ -35,7 +35,7 @@
   function Feed(main, path, title) {
     var f = this;
     f.main = main; f.path = path; f.title = title; f.y = 0;
-    f.ul = main.querySelector('[data-feed]'); f.pager = main.querySelector('.pager'); f.more = main.querySelector('[data-next]');
+    f.ul = main.querySelector('[data-feed]'); G.mix(main); f.rest = f.ul._rest; f.pager = main.querySelector('.pager'); f.more = main.querySelector('[data-next]');
     f.added = []; f.have = {}; f.fails = 0;
     Array.from(f.ul.children).forEach(function (li) { f.have[key(li)] = 1; });
     f.pager.addEventListener('click', function (ev) {
@@ -44,29 +44,39 @@
   }
   // 一度に 24 点足すとスクロールが引っかかるので、4 点ずつ足す。now = まとめて足す（戻った時）
   Feed.prototype.append = function (doc, url, now) {
-    var f = this, lis = Array.from(doc.querySelectorAll('[data-feed] > li')).filter(function (li) {
+    var f = this, next = doc.querySelector('[data-next]');
+    return f.add(Array.from(doc.querySelectorAll('[data-feed] > li')).filter(function (li) {
       var fresh = !f.have[key(li)]; // サイトの更新と重なった時の重複を防ぐ
       f.have[key(li)] = 1;
       return fresh;
+    }), now, function () {
+      f.added.push(url);
+      if (next) f.more.href = next.getAttribute('href'); else f.end();
     });
+  };
+  Feed.prototype.take = function (n, now) { // 混ぜてある残り（layout.js の mix）から n 点
+    var f = this;
+    return f.add(f.rest.splice(0, n), now, function () { if (!f.rest.length) f.end(); });
+  };
+  Feed.prototype.end = function () { if (this.more) this.more.remove(); this.more = null; };
+  Feed.prototype.add = function (lis, now, done) {
+    var f = this;
     function some() {
       var frag = document.createDocumentFragment();
       lis.splice(0, now ? lis.length : 4).forEach(function (li) {
         var img = li.querySelector('img');
-        img.decoding = 'async'; if (now) img.loading = 'lazy';
+        img.decoding = 'async'; img.loading = now ? 'lazy' : 'eager';
         frag.appendChild(document.adoptNode(li));
       });
       f.ul.appendChild(frag);
       G.place(f.ul);
       if (lis.length) return new Promise(function (ok) { setTimeout(ok, 32); }).then(some);
-      f.added.push(url);
-      var next = doc.querySelector('[data-next]');
-      if (next) f.more.href = next.getAttribute('href'); else { f.more.remove(); f.more = null; }
+      done();
     }
     return some();
   };
   Feed.prototype.prefetch = function () {
-    if (!this.more) return;
+    if (!this.more || this.rest) return;
     if (!this.ready || this.ready.url !== this.more.href) { this.ready = { url: this.more.href, p: load(this.more.href) }; this.ready.p.catch(function () {}); }
     return this.ready;
   };
@@ -74,9 +84,7 @@
     var f = this;
     if (f !== active || f.busy || !f.more || f.more.getBoundingClientRect().top > innerHeight * 4) return;
     var r = f.prefetch(); f.busy = true;
-    r.p.then(function (doc) {
-      return f.append(doc, r.url);
-    }).then(function () {
+    (r ? r.p.then(function (doc) { return f.append(doc, r.url); }) : Promise.resolve(f.take(24))).then(function () {
       f.busy = false; f.ready = null; f.fails = 0;
       if (f === active) { f.prefetch(); requestAnimationFrame(function () { f.step(); }); }
     }, function () {
@@ -91,7 +99,7 @@
   function save() {
     if (restoring) return;
     var a = G.anchor();
-    set('feed:' + active.path, { y: scrollY, id: a && key(a.li), top: a && a.top, urls: active.added });
+    set('feed:' + active.path, { y: scrollY, id: a && key(a.li), top: a && a.top, urls: active.added, n: active.ul.children.length, visit: G.visit });
     set('feed:last', active.path);
   }
   addEventListener('pagehide', save);
@@ -113,7 +121,7 @@
     step();
     (window.requestIdleCallback || function (fn) { setTimeout(fn, 600); })(around);
   }
-  if (!back || !s || !s.y) start();
+  if (!back || !s || !s.y || s.visit !== G.visit) start();
   else {
     restoring = true;
     active.main.style.minHeight = s.y + innerHeight + 'px';
@@ -122,7 +130,8 @@
     addEventListener('wheel', stop, { passive: true, once: true }); addEventListener('touchmove', stop, { passive: true, once: true });
     Promise.all(s.urls.map(function (u) { return load(u).catch(function () { return null; }); })).then(function (docs) {
       var f = feeds[here];
-      for (var i = 0; i < docs.length && docs[i] && f.more; i++) f.append(docs[i], s.urls[i], true);
+      if (f.rest && f.more && s.n > f.ul.children.length) f.take(s.n - f.ul.children.length, true);
+      else for (var i = 0; i < docs.length && docs[i] && f.more; i++) f.append(docs[i], s.urls[i], true);
       f.main.style.minHeight = '';
       var a = s.id && f.ul.querySelector('a.ph[href="' + s.id + '"]');
       if (!moved) { if (a) scrollBy(0, a.closest('li').getBoundingClientRect().top - s.top); else scrollTo(0, s.y); }
