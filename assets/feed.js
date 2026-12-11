@@ -279,6 +279,7 @@
   }, { passive: true });
   document.addEventListener('pointermove', function (ev) {
     if (!g || ev.pointerId !== g.id) return;
+    if (G.held) { if (g.base) finish(0, true); g = null; return; } // 長押しのメニューが開いた（menu.js）
     var dx = ev.clientX - g.x, dy = ev.clientY - g.y;
     if (!g.on) {
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { if (g.base) finish(0, true); g = null; return; }
