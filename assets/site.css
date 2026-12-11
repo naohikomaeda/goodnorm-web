@@ -14,3 +14,4 @@
 html{-webkit-tap-highlight-color:transparent}body{overflow-x:clip}.feedpage{touch-action:pan-y pinch-zoom}.feedpage>.tiles{min-height:60vh}
 .pane{position:absolute;left:0;width:100%;background:#fff;will-change:transform}.ph:active img{opacity:.85}
 .cats{align-self:stretch}.cats a{display:flex;align-items:center;-webkit-user-select:none;user-select:none}
+.brandpage .bname{margin:0;padding:14px var(--edge,12px);font-size:15px;font-weight:500}
