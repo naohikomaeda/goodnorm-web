@@ -137,4 +137,8 @@
   refresh();
   addEventListener('pageshow', refresh);
   addEventListener('storage', function (ev) { if (ev.key === KEY) refresh(); });
+
+  try { // 写真の編集モード（/edit/ から入った人だけ）
+    if (localStorage.getItem('edit')) document.head.appendChild(document.createElement('script')).src = document.currentScript.src.replace('menu.js', 'edit.js');
+  } catch (e) {}
 })();
