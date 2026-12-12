@@ -22,7 +22,7 @@ html{-webkit-tap-highlight-color:transparent}body{overflow-x:clip}.feedpage{touc
 .like svg,.acts svg,.hmenu svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.like.on svg,[data-act=like][aria-pressed=true] svg{fill:currentColor}
 html.held{overflow:hidden}
 .hold{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(17,17,17,.62);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.hold::backdrop{background:none}
-.hpic{position:absolute;object-fit:cover;background:#fff;transform-origin:0 0;border-radius:6px}
+.hpic{position:absolute;object-fit:contain;background:#fff;transform-origin:0 0;border-radius:6px}
 .hmenu{position:absolute;min-width:216px;padding:6px 0;border-radius:14px;background:#fff;color:#111;font-size:15px;font-weight:500}
 .hmenu>*{display:flex;align-items:center;gap:14px;width:100%;padding:13px 18px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.hmenu>:active{background:#f2f2f2}.hmenu>:focus{outline:none}.hmenu>:focus-visible{outline:2px solid #111;outline-offset:-3px}
 .acts{display:flex;gap:8px;margin-top:10px}.acts>*{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 6px;border:1px solid #ddd;background:#fff;color:#111;font:inherit;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer}.acts svg{width:17px;height:17px}
