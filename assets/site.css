@@ -5,7 +5,7 @@
 .tiles{overflow-anchor:none;list-style:none;margin:0;padding:0}.tile{min-width:0}.ph{display:block}.ph img{background:#f4f4f4}.cap{display:flex;white-space:nowrap;font-weight:500}.cap a{overflow:hidden;text-overflow:ellipsis}.to{flex:none;font-weight:400;color:#767676;margin-left:6px}
 .more{display:block;text-align:center;padding:28px;font-weight:500}.foot{display:flex;flex-wrap:wrap;gap:10px 20px;font-size:12px;line-height:1.6;color:#767676}
 .info p,.info h1{margin:0}.price{font-variant-numeric:tabular-nums}.checked{display:block;font-size:12px;color:#767676;margin-top:4px}.buy{position:relative;display:flex;justify-content:space-between;font-size:14px;font-weight:500;line-height:1.5;padding:14px;margin-top:16px}.buy a::after{content:"";position:absolute;inset:0}.buy .to{color:inherit;opacity:.75}
-.info .note{margin-top:12px;font-size:14px;line-height:1.8}
+.info .pr{margin-top:16px;font-size:11px;letter-spacing:.08em;color:#767676}.info .pr+.buy{margin-top:6px}.info .note{margin-top:12px;font-size:14px;line-height:1.8}
 .page{max-width:44em;padding:32px 16px 64px;line-height:1.8;font-size:14px}.page h1{font-size:22px;line-height:1.4}.page h2{font-size:15px;margin:32px 0 0}.page a{text-decoration:underline}.note{color:#767676}
 .rel{margin:0}
 /* 写真が複数ある商品ページ: スマホは横にスワイプ、PC は 2 列 */
