@@ -26,6 +26,14 @@
     return;
   }
 
+  function sideways(el, top) { // el から top までに、横にスクロールできる箱があるか
+    for (; el && el !== top && el.nodeType === 1; el = el.parentElement) {
+      var o = getComputedStyle(el).overflowX;
+      if ((o === 'auto' || o === 'scroll') && el.scrollWidth > el.clientWidth + 1) return true;
+    }
+    return false;
+  }
+
   // 一覧でない分類のページ（特集）: 横スワイプで隣の分類へ。指に付いてきて、越えたら読み込んで移る
   function pageSwipe(m) {
     if (!m) return;
@@ -38,6 +46,7 @@
     document.addEventListener('pointerdown', function (ev) {
       s = null;
       if (ev.pointerType !== 'touch' || !ev.isPrimary || innerWidth >= 760 || ev.clientX < 20 || ev.clientX > innerWidth - 20) return;
+      if (sideways(ev.target, m)) return; // 商品写真など、横にめくれる物の上では、その物をめくる
       s = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, on: false, px: 0, t: ev.timeStamp };
     }, { passive: true });
     document.addEventListener('pointermove', function (ev) {
