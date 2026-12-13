@@ -51,3 +51,4 @@ main.feature{touch-action:pan-y pinch-zoom}html:has(main.feature){overflow-x:cli
 @media(min-width:900px){.about h1{font-size:30px}}
 .about .aill{margin:0 0 32px}.about .aill img{display:block;width:100%;height:auto}
 .about .ahome{margin:-16px 0 36px}.about .ahome img{display:block;width:100%;height:auto}.about .who+.aill{margin:0 0 8px}
+.about .ahome figcaption{margin-top:8px;display:flex;justify-content:flex-end}.about .ahome figcaption a{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:#767676;font-size:12px;letter-spacing:.04em;text-decoration:none}.about .ahome figcaption a:hover{color:#111}
