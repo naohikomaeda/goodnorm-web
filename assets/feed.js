@@ -22,7 +22,48 @@
       var a = ev.target.closest('.cats a');
       if (a && a.pathname === get('feed:last')) set('feed:resume', a.pathname);
     });
+    if (here >= 0) pageSwipe(document.querySelector('main')); // 特集のように、分類の並びにあるが一覧ではないページ
     return;
+  }
+
+  // 一覧でない分類のページ（特集）: 横スワイプで隣の分類へ。指に付いてきて、越えたら読み込んで移る
+  function pageSwipe(m) {
+    if (!m) return;
+    var n = tabs.length, s = null, calm2 = matchMedia('(prefers-reduced-motion: reduce)');
+    var nbr = function (d) { return n < 3 ? here + d : (here + d + n) % n; };
+    function put(px, ms) {
+      m.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.2,.75,.25,1)' : '';
+      m.style.transform = px ? 'translate3d(' + px + 'px,0,0)' : '';
+    }
+    document.addEventListener('pointerdown', function (ev) {
+      s = null;
+      if (ev.pointerType !== 'touch' || !ev.isPrimary || innerWidth >= 760 || ev.clientX < 20 || ev.clientX > innerWidth - 20) return;
+      s = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, on: false, px: 0, t: ev.timeStamp };
+    }, { passive: true });
+    document.addEventListener('pointermove', function (ev) {
+      if (!s || ev.pointerId !== s.id) return;
+      var dx = ev.clientX - s.x, dy = ev.clientY - s.y;
+      if (!s.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { s = null; return; }
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy) * 1.1) return;
+        s.on = true; s.x = ev.clientX; s.t = ev.timeStamp; dx = 0;
+      }
+      s.px = dx; put(dx);
+    }, { passive: true });
+    function up(ev) {
+      if (!s || ev.pointerId !== s.id) return;
+      var d = s; s = null;
+      if (!d.on) return;
+      var v = d.px / Math.max(1, ev.timeStamp - d.t), i = nbr(d.px < 0 ? 1 : -1);
+      if (tabs[i] && (Math.abs(d.px) > innerWidth * .3 || (Math.abs(v) > .25 && Math.abs(d.px) > 14))) {
+        put((d.px < 0 ? -1 : 1) * innerWidth, calm2.matches ? 0 : 220);
+        tabs.forEach(function (a, k) { if (k === i) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+        setTimeout(function () { location.href = tabs[i].href; }, calm2.matches ? 0 : 200);
+      } else put(0, 220);
+    }
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+    addEventListener('pageshow', function (ev) { if (ev.persisted) put(0); }); // 戻ってきた時は元の位置に
   }
 
   function load(url) {
