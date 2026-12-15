@@ -337,6 +337,7 @@
       if (base) move(base);
     }
     if (!base && (ev.clientX < 20 || ev.clientX > innerWidth - 20)) { g = null; return; } // 画面の端は「戻る」操作
+    if (!base && sideways(ev.target, ev.target.closest('.feedpage'))) { g = null; return; } // 特集の帯など、横にめくれる物の上では、その物をめくる
     g = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, base: base, px: base, on: false, log: [[ev.timeStamp, ev.clientX]] };
   }, { passive: true });
   document.addEventListener('pointermove', function (ev) {
