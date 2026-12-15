@@ -34,14 +34,22 @@
 <script>document.documentElement.className="js"</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Sans+JP:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=088f48cf">
-<link rel="stylesheet" href="/assets/templates/wall.css?v=088f48cf">
+<link rel="stylesheet" href="/assets/site.css?v=da16635d">
+<link rel="stylesheet" href="/assets/templates/wall.css?v=da16635d">
 </head>
 <body data-template="wall">
 <header class="top">
+  <button type="button" class="burger" aria-label="メニュー" aria-expanded="false" aria-controls="sheet"><svg class="bl" width="20" height="8" viewBox="0 0 20 8" aria-hidden="true"><rect x="0" y="0" width="20" height="1" style="--dy:3.5px"/><rect x="0" y="7" width="20" height="1" style="--dy:-3.5px"/></svg></button>
   <a class="logo" href="/">goodnorm</a>
-  <nav class="cats" aria-label="カテゴリ"><a href="/f/nabe/">特集</a><a href="/">すべて</a><a href="/c/posters/">ポスター・アート</a><a href="/c/lighting/">照明</a><a href="/c/vases/">花器</a><a href="/c/objects/">オブジェ</a><a href="/c/clocks/">時計</a><a href="/c/living/">生活雑貨・ファブリック</a><a href="/c/tableware/" aria-current="page">食器・キッチン</a><a href="/c/furniture/">小さな家具</a><a href="/c/audio/">オーディオ・映像</a></nav>
-  <a class="like" href="/likes/" aria-label="お気に入り"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.9 4.9 0 0 1 7-6.9l.4.4.4-.4a4.9 4.9 0 0 1 7 6.9z"/></svg></a>
+  <nav class="cats" aria-label="カテゴリ"><a href="/f/">特集</a><a href="/">すべて</a><a href="/c/posters/">ポスター・アート</a><a href="/c/lighting/">照明</a><a href="/c/vases/">花器</a><a href="/c/objects/">オブジェ</a><a href="/c/clocks/">時計</a><a href="/c/living/">生活雑貨・ファブリック</a><a href="/c/tableware/" aria-current="page">食器・キッチン</a><a href="/c/furniture/">小さな家具</a><a href="/c/audio/">オーディオ・映像</a></nav>
+  <nav class="sheet" id="sheet" aria-label="メニュー">
+    <ul>
+      <li><a href="/likes/"><span class="sj">保存したアイテム</span><span class="se">SAVED</span></a></li>
+      <li><a href="/f/"><span class="sj">記事</span><span class="se">STORIES</span></a></li>
+      <li><a href="/about/"><span class="sj">goodnorm について</span><span class="se">ABOUT</span></a></li>
+    </ul>
+    <p class="sfoot"><a href="/privacy/">プライバシーと広告</a><span>&copy; 2026 goodnorm</span></p>
+  </nav>
 </header>
 <main class="product">
   <div class="gallery many"><img src="/photos/rk-432742-10000301-0.jpg" alt="大矢製作所 純銅製 卓上おろし金 羽子板型" width="247" height="400"><img src="/photos/rk-432742-10000301-2.jpg" alt="大矢製作所 純銅製 卓上おろし金 羽子板型" width="247" height="400"></div>
@@ -62,9 +70,10 @@
   <span>運営 合同会社Artipelago</span>
   <span>&copy; 2026 goodnorm</span>
 </footer>
-<script src="/assets/layout.js?v=088f48cf" onerror="document.documentElement.className=''"></script>
-<script src="/assets/feed.js?v=088f48cf" defer></script>
-<script src="/assets/menu.js?v=088f48cf" defer></script>
+<script src="/assets/layout.js?v=da16635d" onerror="document.documentElement.className=''"></script>
+<script src="/assets/feed.js?v=da16635d" defer></script>
+<script src="/assets/menu.js?v=da16635d" defer></script>
+<script src="/assets/fcar.js?v=da16635d" defer></script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/p/*"},"eagerness":"moderate"}]}</script>
 </body>
 </html>
