@@ -184,6 +184,11 @@
   var b = document.querySelector(".burger"), s = document.getElementById("sheet");
   if (!b || !s) return;
   function set(open) {
+    // 面は画面に固定し、開く時点のヘッダーの下端から出す（スクロールした後でも画面内に出るように）
+    if (open) {
+      var h = b.closest("header") || b.parentNode;
+      document.documentElement.style.setProperty("--sheet-top", Math.max(0, h.getBoundingClientRect().bottom) + "px");
+    }
     b.setAttribute("aria-expanded", open ? "true" : "false");
     b.setAttribute("aria-label", open ? "メニューを閉じる" : "メニュー");
     s.classList.toggle("open", open);

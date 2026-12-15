@@ -72,7 +72,7 @@ main.feature{touch-action:pan-y pinch-zoom}html:has(main.feature){overflow-x:cli
 .burger{display:none}
 .js .burger{flex:none;align-self:stretch;display:flex;align-items:center;width:auto;margin:0 0 0 calc(-1*var(--edge));padding:0 10px 0 var(--edge);border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .js .burger+.logo{margin-left:0;padding-left:4px}
-.sheet{position:absolute;top:100%;left:0;right:0;height:calc(100dvh - 100%);overflow-y:auto;background:#fff;border-top:1px solid #e6e6e6;padding:8px var(--edge,12px) 40px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .28s ease,transform .28s ease,visibility 0s .28s}
+.sheet{position:fixed;top:var(--sheet-top,44px);left:0;right:0;height:calc(100dvh - var(--sheet-top,44px));overflow-y:auto;background:#fff;border-top:1px solid #e6e6e6;padding:8px var(--edge,12px) 40px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .28s ease,transform .28s ease,visibility 0s .28s}
 .sheet.open{opacity:1;visibility:visible;transform:none;transition:opacity .28s ease,transform .28s ease}
 .sheet ul{list-style:none;margin:0;padding:0;max-width:640px}
 .sheet li{border-bottom:1px solid #e6e6e6}
@@ -81,8 +81,8 @@ main.feature{touch-action:pan-y pinch-zoom}html:has(main.feature){overflow-x:cli
 .sheet .se{font-size:10px;letter-spacing:.24em;color:#767676}
 .sheet li a:hover .sj{opacity:.6}
 .sfoot{display:flex;gap:20px;margin:36px 2px 0;font-size:11px;letter-spacing:.06em;color:#767676}.sfoot a{color:inherit}
-html.menu-open,html.menu-open body{overflow:hidden}
-@media(min-width:900px){.sheet{height:auto;max-height:calc(100dvh - 100%);padding:16px var(--edge,12px) 48px}.sheet .sj{font-size:22px}}
+html.menu-open{overflow:hidden}
+@media(min-width:900px){.sheet{height:auto;max-height:calc(100dvh - var(--sheet-top,52px));padding:16px var(--edge,12px) 48px}.sheet .sj{font-size:22px}}
 /* ハートは外したので右端は分類の帯が端まで（12-15） */
 .top .cats{margin-right:calc(-1*var(--edge,12px));padding-right:var(--edge,12px)}
 /* メニューの線（SVG）。閉じている時は crispEdges で画面の画素にぴったり描き、2 本の太さを必ずそろえる。
