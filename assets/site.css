@@ -70,7 +70,7 @@ main.feature{touch-action:pan-y pinch-zoom}html:has(main.feature){overflow-x:cli
 @media(min-width:900px){.bname.fih{font-size:20px;margin:28px 0 24px}}
 /* ハンバーガーメニュー（12-15 前田さん案・FRAMA の開き方）。ロゴの左に細い 2 本線。開くと見出しの下に白い面が降り、明朝の項目と小さな英字を細い線で区切る */
 .burger{display:none}
-.js .burger{flex:none;align-self:stretch;display:flex;align-items:center;width:44px;margin:0 0 0 calc(-1*var(--edge));padding:0 10px 0 var(--edge);border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.js .burger{flex:none;align-self:stretch;display:flex;align-items:center;width:auto;margin:0 0 0 calc(-1*var(--edge));padding:0 10px 0 var(--edge);border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .js .burger+.logo{margin-left:0;padding-left:4px}
 .sheet{position:absolute;top:100%;left:0;right:0;height:calc(100dvh - 100%);overflow-y:auto;background:#fff;border-top:1px solid #e6e6e6;padding:8px var(--edge,12px) 40px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .28s ease,transform .28s ease,visibility 0s .28s}
 .sheet.open{opacity:1;visibility:visible;transform:none;transition:opacity .28s ease,transform .28s ease}
@@ -109,3 +109,7 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .mouse .sv.pop svg{animation:svpop .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes svpop{40%{transform:scale(1.28)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.sv,.ph img{transition:none}.sv.pop svg{animation:none}}
+/* メニューの線と「goodnorm」の間は 16px（12-15 前田さん「広すぎず狭すぎず」）。
+   押せる幅（線の右 10px）は残し、見出しの帯の gap（スマホ 18px・PC 36px）を負の margin で打ち消す */
+.js .burger{margin-right:-16px}
+@media(min-width:900px){.js .burger{margin-right:-30px}}
