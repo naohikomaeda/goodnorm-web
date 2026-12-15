@@ -60,7 +60,7 @@
     var p = product(ph);
     if (!p) return;
     if (!dlg) {
-      dlg = document.createElement('dialog'); dlg.className = 'hold'; dlg.setAttribute('aria-label', '商品のメニュー');
+      dlg = document.createElement('dialog'); dlg.className = 'hold'; dlg.tabIndex = -1; dlg.autofocus = true; // 開いた時は面に焦点を置く（「保存」に枠を出さない。Tab で移れば枠が出る） dlg.setAttribute('aria-label', '商品のメニュー');
       document.body.appendChild(dlg);
       dlg.addEventListener('click', function (ev) { act(ev, now); dlg.close(); });
       dlg.addEventListener('close', function () {
@@ -75,6 +75,7 @@
     document.documentElement.classList.add('held');
     document.addEventListener('touchmove', block, { passive: false }); // 開いた指をそのまま動かしても、裏を動かさない
     dlg.showModal();
+    if (document.activeElement !== dlg) dlg.focus({ preventScroll: true }); // autofocus を見ないブラウザー向け
     var W = document.documentElement.clientWidth, H = innerHeight, gap = 12, mh = menu.offsetHeight, mw = menu.offsetWidth;
     var k = Math.min(1.12, (W - gap * 2) / r.width, (H - mh - gap * 3) / r.height), w = r.width * k, h = r.height * k;
     var clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
