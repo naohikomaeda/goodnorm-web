@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url><loc>https://www.goodnorm.com/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://www.goodnorm.com/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://www.goodnorm.com/c/posters/</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://www.goodnorm.com/c/lighting/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.goodnorm.com/c/vases/</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://www.goodnorm.com/c/objects/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.goodnorm.com/c/clocks/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.goodnorm.com/c/living/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://www.goodnorm.com/c/tableware/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://www.goodnorm.com/c/tableware/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://www.goodnorm.com/c/furniture/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.goodnorm.com/c/audio/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.goodnorm.com/b/and-tradition/</loc><lastmod>2026-12-15</lastmod></url>
@@ -30,7 +30,7 @@
   <url><loc>https://www.goodnorm.com/f/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.goodnorm.com/f/renovation/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.goodnorm.com/f/textile/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://www.goodnorm.com/f/wine/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://www.goodnorm.com/f/wine/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://www.goodnorm.com/f/nabe/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.goodnorm.com/p/rk-300810-10240403/</loc><lastmod>2026-12-15</lastmod><image:image><image:loc>https://www.goodnorm.com/photos/rk-300810-10240403-0.jpg</image:loc></image:image></url>
   <url><loc>https://www.goodnorm.com/p/rk-203151-10022212/</loc><lastmod>2026-12-12</lastmod><image:image><image:loc>https://www.goodnorm.com/photos/rk-203151-10022212-1.jpg</image:loc></image:image><image:image><image:loc>https://www.goodnorm.com/photos/rk-203151-10022212-2.jpg</image:loc></image:image><image:image><image:loc>https://www.goodnorm.com/photos/rk-203151-10022212-4.jpg</image:loc></image:image></url>
@@ -441,7 +441,6 @@
   <url><loc>https://www.goodnorm.com/p/rk-192912-10005675/</loc><lastmod>2026-12-15</lastmod><image:image><image:loc>https://www.goodnorm.com/photos/rk-192912-10005675-1.jpg</image:loc></image:image></url>
   <url><loc>https://www.goodnorm.com/p/rk-246729-10009578/</loc><lastmod>2026-12-15</lastmod><image:image><image:loc>https://www.goodnorm.com/photos/rk-246729-10009578-7c.jpg</image:loc></image:image></url>
   <url><loc>https://www.goodnorm.com/p/rk-405090-10046120/</loc><lastmod>2026-12-15</lastmod><image:image><image:loc>https://www.goodnorm.com/photos/rk-405090-10046120-4.jpg</image:loc></image:image><image:image><image:loc>https://www.goodnorm.com/photos/rk-405090-10046120-8.jpg</image:loc></image:image><image:image><image:loc>https://www.goodnorm.com/photos/rk-405090-10046120-12.jpg</image:loc></image:image></url>
-  <url><loc>https://www.goodnorm.com/p/rk-384774-10000714/</loc><lastmod>2026-12-15</lastmod><image:image><image:loc>https://www.goodnorm.com/photos/rk-384774-10000714-8.jpg</image:loc></image:image><image:image><image:loc>https://www.goodnorm.com/photos/rk-384774-10000714-10.jpg</image:loc></image:image></url>
   <url><loc>https://www.goodnorm.com/privacy/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.goodnorm.com/about/</loc><lastmod>2026-12-14</lastmod></url>
 </urlset>
