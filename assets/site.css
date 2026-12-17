@@ -122,3 +122,18 @@ html.menu-open{overflow:hidden}
 @media(min-width:1200px){.feature .fess:not(.has) .fbody{max-width:640px}}
 /* 結びの節（番号のない節）: 記事全体のまとめなので、本文の左端から商品写真の右端まで枠いっぱいを使い、文字は本文と同じ大きさ */
 @media(min-width:1200px){.feature .fsec:not(:has(.fno))>*{box-sizing:border-box;max-width:1048px;margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}.feature .fsec:not(:has(.fno))>h2{margin-top:56px;padding-top:56px;border-top:1px solid #e6e6e6;font-size:30px;letter-spacing:.08em}.feature .fsec:not(:has(.fno)) .fbody{max-width:640px}}
+/* 読み物の特集（旅・建築 12-18）。イラストは白背景のまま大きく、枠と影なし */
+.travel .tvcover{display:grid}.tvhero,.tvfig{margin:0;background:#fff}.tvhero img,.tvfig img{display:block;width:100%;height:auto}.tvph{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border:1px dashed #ccc;color:#999;font-size:12px;letter-spacing:.2em}.tvhero.tvph{aspect-ratio:3/2}.tvfig.tvph{margin:0 var(--edge,12px)}
+.travel .fcopy h1{line-height:1.45}
+.tvtoc{padding:8px var(--edge,12px) 8px;border-bottom:1px solid #e6e6e6}.tvtoc ul{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0;list-style:none}.tvtoc a{display:flex;align-items:baseline;gap:8px;padding:8px 0;color:#111;text-decoration:none}.tvtoc a:hover .tvja{text-decoration:underline}
+.tvja{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif}.tven{font-family:Georgia,"Times New Roman",serif;font-size:11px;letter-spacing:.14em;color:#767676;text-transform:uppercase}
+.tvc{scroll-margin-top:72px}.tvc>h2{display:flex;align-items:baseline;gap:14px;margin:0;padding:56px var(--edge,12px) 8px;font-size:22px;font-weight:500;letter-spacing:.08em}
+.tvb{padding:28px 0 36px;border-bottom:1px solid #eee}.tvb:last-child{border-bottom:0}.tvtx{padding:18px var(--edge,12px) 0}
+.tvtx h3{margin:0;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:22px;font-weight:500;letter-spacing:.06em}.tven2{margin:4px 0 0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:14px;color:#555}.tvby{margin:10px 0 18px;font-size:13px;letter-spacing:.06em;color:#333}.tvby span{margin:0 .5em;color:#bbb}
+.tvtx>p:not([class]){margin:0 0 1em;max-width:34em;font-size:14px;line-height:2;color:#333;word-break:auto-phrase}
+.tvinfo{display:grid;grid-template-columns:5.5em 1fr;gap:6px 12px;margin:20px 0 0;padding:16px 0 0;border-top:1px solid #e6e6e6;font-size:12.5px;line-height:1.7;color:#444}.tvinfo dt{color:#767676;letter-spacing:.06em}.tvinfo dd{margin:0}.tvinfo a{color:#111;overflow-wrap:anywhere}
+.tvend{padding:40px var(--edge,12px) 8px;border-top:1px solid #e6e6e6;font-size:14px;line-height:2;color:#333}.tvend p{margin:0 0 1em;max-width:34em}
+@media(min-width:900px){.travel .tvcover{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.travel .tvhero{order:2}.tvtx>p:not([class]),.tvend{font-size:16px}
+.tvb{padding:40px 0 48px}}
+@media(min-width:1200px){.travel .tvtoc,.travel .tvc>*,.travel .tvend{box-sizing:border-box;max-width:1048px;margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}.travel .tvb .tvtx{padding-left:0;padding-right:0}.travel .tvb .tvtx{max-width:640px}.travel .tvend p{max-width:640px}.tvfig.tvph{margin:0}}
+.tvtx .tvhook{margin:0 0 1em;max-width:30em;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:17px;line-height:1.9;color:#111;word-break:auto-phrase}@media(min-width:900px){.tvtx .tvhook{font-size:19px}}
