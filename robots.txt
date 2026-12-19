@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.goodnorm.com/sitemap.xml
+Sitemap: https://www.goodnorm.com/guide/helsinki/sitemap.xml
