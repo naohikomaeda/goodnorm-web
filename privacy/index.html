@@ -33,8 +33,8 @@
 <script>document.documentElement.className="js"</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Sans+JP:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=e55d90dc">
-<link rel="stylesheet" href="/assets/templates/wall.css?v=e55d90dc">
+<link rel="stylesheet" href="/assets/site.css?v=f2428d5e">
+<link rel="stylesheet" href="/assets/templates/wall.css?v=f2428d5e">
 </head>
 <body data-template="wall">
 <header class="top">
@@ -44,6 +44,7 @@
   <nav class="sheet" id="sheet" aria-label="メニュー">
     <ul>
       <li><a href="/likes/"><span class="sj">保存したアイテム</span><span class="se">SAVED</span></a></li>
+      <li class="grp"><a href="C:/Program Files/Git/guide/helsinki/"><span class="sj">旅マップ</span><span class="se">TRAVEL MAP</span></a><a class="sub" href="C:/Program Files/Git/guide/helsinki/#mytrip"><span class="sj">♡ した場所・マイ旅程</span><span class="se">MY TRIP</span></a></li>
       <li><a href="/f/"><span class="sj">記事</span><span class="se">STORIES</span></a></li>
       <li><a href="/about/"><span class="sj">goodnorm について</span><span class="se">ABOUT</span></a></li>
     </ul>
@@ -68,11 +69,21 @@
     <li>Cloudflare Web Analytics（Cloudflare, Inc.）: Cookie を使わずに、ページの表示回数や参照元などを集めます。</li>
   </ul>
 
-  <h2>保存したアイテムについて</h2>
-  <p>保存した商品は、お使いのブラウザの中にだけ記録します。goodnorm には送信されません。ブラウザのデータを消去すると、保存したアイテムも消えます。</p>
+  <h2>保存したアイテム・マイ旅程について</h2>
+  <p>保存した商品、旅マップで保存した場所とマイ旅程は、ログインしなければ、お使いのブラウザの中にだけ記録します。goodnorm には送信されません。ブラウザのデータを消去すると消えます。</p>
+  <p>ログインすると、ほかの端末でも見られるように、保存した内容とマイ旅程を goodnorm のサーバー（Cloudflare, Inc. のサービス）にも記録します。</p>
+
+  <h2>ログイン（Google アカウント）について</h2>
+  <p>ログインには Google アカウントを使います。<strong>goodnorm は、ログインでメールアドレス・氏名・プロフィール写真などの個人情報を受け取りません。</strong>Google に求めるのは、同じ人かどうかを見分けるための番号（Google がアカウントごとに発行する識別子）だけです。</p>
+  <ul>
+    <li>サーバーに記録するもの: その識別子、作成日時、保存した内容とマイ旅程</li>
+    <li>不正な利用を調べるため、ログイン・ログアウトの日時を 90 日間記録します。90 日を過ぎたものは自動で消します。</li>
+    <li>ログインを続けるために、Cookie（ログインの合い言葉）を使います。期限は最長 90 日で、30 日使わないと切れます。ログアウトすると消えます。メニューの「ほかの端末からもログアウト」で、すべての端末のログインを一度に切れます。</li>
+    <li>メニューの「アカウントを削除」で、アカウントとサーバーに記録した内容（上の記録を含む）をすぐに削除できます。</li>
+  </ul>
 
   <h2>個人情報について</h2>
-  <p>goodnorm は、閲覧のために個人情報の入力を求めません。今後、お問い合わせなどで個人情報をお預かりする場合は、その目的の範囲でだけ使い、法令に基づく場合を除いて第三者に提供しません。</p>
+  <p>goodnorm は、閲覧のためにもログインのためにも個人情報の入力を求めません。今後、お問い合わせなどで個人情報をお預かりする場合は、その目的の範囲でだけ使い、法令に基づく場合を除いて第三者に提供しません。</p>
 
   <h2>免責事項</h2>
   <p>掲載する情報はできるだけ正確に保つよう努めますが、内容の正確さや安全性を保証するものではありません。リンク先のサイトで行われた取引について、goodnorm は責任を負いません。</p>
@@ -82,7 +93,7 @@
 
   <h2>改定</h2>
   <p>このページの内容は、必要に応じて改定します。</p>
-  <p class="note">制定 2026年12月11日／改定 2026年12月12日（運営者と Amazon アソシエイトの表記を追記）、2026年12月14日（アクセス解析の利用を追記）</p>
+  <p class="note">制定 2026年12月11日／改定 2026年12月12日（運営者と Amazon アソシエイトの表記を追記）、2026年12月14日（アクセス解析の利用を追記）、2026年12月20日（ログインと端末間の同期を追記）</p>
 </main>
 
 <footer class="foot">
@@ -91,10 +102,10 @@
   <span>運営 合同会社Artipelago</span>
   <span>&copy; 2026 goodnorm</span>
 </footer>
-<script src="/assets/layout.js?v=e55d90dc" onerror="document.documentElement.className=''"></script>
-<script src="/assets/feed.js?v=e55d90dc" defer></script>
-<script src="/assets/menu.js?v=e55d90dc" defer></script>
-<script src="/assets/fcar.js?v=e55d90dc" defer></script>
+<script src="/assets/layout.js?v=f2428d5e" onerror="document.documentElement.className=''"></script>
+<script src="/assets/feed.js?v=f2428d5e" defer></script>
+<script src="/assets/menu.js?v=f2428d5e" defer></script><script src="/assets/sync.js?v=f2428d5e" defer></script>
+<script src="/assets/fcar.js?v=f2428d5e" defer></script>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/p/*"},"eagerness":"moderate"}]}</script>
 </body>
 </html>

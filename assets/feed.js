@@ -285,19 +285,21 @@
     f.fails = 0;
     setTimeout(function () { idle(function () { if (active === f) { f.prefetch(); step(); around(); } }); }, 250);
   }
+  var want = -1; // 最後に選んだ分類。先に選んだ分類の読み込みが後から届いても、そちらへは移らない（12-20 外部レビュー P2）
   function go(i, how, v) { // 分類 i へ。how = push（タップ） / replace（スワイプ） / なし（戻る）
+    want = i;
     if (anim) anim.end();
     if (i === cur) return;
     mark(i);
     if (!v) tapped = { i: i, dir: i > cur ? 1 : -1 };
     var dir = dirTo(i), W = innerWidth;
-    if (!phone()) return feed(i).then(function () { commit(i, how); }, function () { location.href = tabs[i].href; });
+    if (!phone()) return feed(i).then(function () { if (want === i) commit(i, how); }, function () { if (want === i) location.href = tabs[i].href; });
     var ms = v ? Math.max(170, Math.min(300, (W - Math.abs(x)) / Math.max(Math.abs(v), .9))) : 280, slid = false, got = !!feeds[i];
-    var both = function () { if (slid && got && i !== cur) commit(i, how); };
+    var both = function () { if (slid && got && i !== cur && want === i) commit(i, how); };
     if (got) mount(i);
     if (got && !x) side(i, 0);
     settle(-dir * W, ms, i, function () { slid = true; both(); });
-    if (!got) feed(i).then(function () { got = true; both(); }, function () { location.href = tabs[i].href; });
+    if (!got) feed(i).then(function () { got = true; both(); }, function () { if (want === i) location.href = tabs[i].href; });
   }
 
   document.querySelector('.top').addEventListener('click', function (ev) {

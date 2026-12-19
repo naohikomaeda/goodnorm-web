@@ -1,0 +1,146 @@
+// goodnorm のアカウント（Issue #130）: Google でログインした人だけ、保存したアイテム・旅マップの保存とマイ旅程をサーバーと同期する。
+// ログインしない人は今までどおり端末の中（localStorage）だけ。サーバーに送るのは決まったキーの値だけ
+//
+// 同期の決まり（12-20 外部レビューの P1 ①〜④ を直した。テストは ops/sync_test.mjs）
+// - キーごとに「最後にサーバーと合わせた値と時刻」（基準）を端末に持つ。基準からの変化で、端末とサーバーのどちらが変わったかを見る
+//   - 端末だけ変わった → 端末の値を送る（消した・空にした、も 1 回の変更として送る）
+//   - サーバーだけ変わった → サーバーの値を採る
+//   - 両方変わった → 保存（ID の並び）は基準からの足し引きを両方に当てる。旅程は新しく書いた方
+// - 送る時は「基準の時刻」を添え、サーバーがその後に変わっていたら 409 で今の値が返る。合わせ直して送り直す
+// - 端末の保存は「どのアカウントの物か」を覚える。別のアカウントでログインしたら混ぜずに入れ替える
+//   ログアウトでは、送り切ってから端末の保存を消す（同じブラウザーで次に使う人に見せない）
+//   初めてログインした時だけ、ログイン前の端末の保存をアカウントに足す
+// - 送るのは書いてから 0.6 秒後。ページを離れる時は待たずに送る（keepalive）。失敗したら間を空けて送り直す
+(function () {
+  var KEYS = /^(likes|gn-guide-(saved|trip)-[a-z0-9-]{1,32})$/, T = 'gn-sync-t:', B = 'gn-sync-b:', OWN = 'gn-sync-owner';
+  var me = false, wait = {}, busy = {}, again = {}, tries = {};
+  var raw = Storage.prototype.setItem, ls = window.localStorage;
+  function nv(v) { return v == null ? 'null' : v; }
+  function parse(v) { try { return JSON.parse(v); } catch (e) { return null; } }
+  function base(k) { var b = parse(ls.getItem(B + k)); return b && typeof b.v === 'string' && typeof b.t === 'number' ? b : null; }
+  function setBase(k, v, t) { raw.call(ls, B + k, JSON.stringify({ v: v, t: t })); }
+  function isList(k) { return k === 'likes' || k.indexOf('gn-guide-saved-') === 0; }
+  function count(t) { return t && Array.isArray(t.days) ? [].concat.apply([], t.days).length : 0; }
+  function syncedKeys() { var o = []; for (var i = 0; i < ls.length; i++) { var k = ls.key(i); if (KEYS.test(k)) o.push(k); } return o; }
+  // 端末の保存を消す（ログアウト・別のアカウント）。keep なら値は残し、アカウントとの結び付きだけ外す（アカウントの削除）
+  function forget(keep) {
+    syncedKeys().forEach(function (k) { if (!keep) ls.removeItem(k); ls.removeItem(T + k); ls.removeItem(B + k); });
+    ls.removeItem(OWN);
+  }
+  // 両方が変わった保存: 基準から消した物は消し、足した物は足す（端末の並びを先に）
+  function merge3(b, l, s) {
+    b = Array.isArray(b) ? b : []; l = Array.isArray(l) ? l : []; s = Array.isArray(s) ? s : [];
+    var goneL = b.filter(function (x) { return l.indexOf(x) < 0; }), goneS = b.filter(function (x) { return s.indexOf(x) < 0; });
+    var o = l.filter(function (x) { return goneS.indexOf(x) < 0; });
+    s.forEach(function (x) { if (o.indexOf(x) < 0 && goneL.indexOf(x) < 0) o.push(x); });
+    return JSON.stringify(o);
+  }
+  // 初めて合わせる時（この端末でこのアカウントに初めてログインした）: 保存は両方を足す。旅程はアカウントに有る方を採る
+  function first(k, L, S) {
+    var a = parse(L), b = parse(S);
+    if (isList(k)) return merge3([], a, b);
+    return count(b) ? S : L;
+  }
+  // キー 1 つを合わせる。srv はサーバーの {v, t}（無ければ null）。端末の値が変わったら true
+  function resolve(k, srv) {
+    var L = nv(ls.getItem(k)), S = srv ? srv.v : 'null', st = srv ? srv.t : 0, b = base(k), m;
+    if (!b) m = first(k, L, S);
+    else {
+      var dl = L !== b.v, ds = st !== b.t;
+      if (!dl && !ds) return false;
+      if (!dl) m = S;
+      else if (!ds) m = L;
+      else m = isList(k) ? merge3(parse(b.v), parse(L), parse(S)) : (+(ls.getItem(T + k) || 0) > st ? L : S);
+    }
+    setBase(k, S, st);  // 今サーバーにある値を見た
+    var ch = m !== L;
+    if (ch) raw.call(ls, k, m);
+    if (m !== S) put(k);
+    return ch;
+  }
+  function send(k, keep) {
+    clearTimeout(wait[k]); delete wait[k];
+    if (!me) return Promise.resolve();
+    if (busy[k]) { again[k] = 1; return busy[k]; }
+    var v = nv(ls.getItem(k)), b = base(k);
+    busy[k] = fetch('/api/state', { method: 'PUT', credentials: 'same-origin', keepalive: !!keep, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: k, value: v, base: b ? b.t : 0 }) })
+      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (x) {
+        busy[k] = null;
+        if (x.s === 200 && x.j.ok) { tries[k] = 0; setBase(k, v, x.j.t); }
+        else if (x.s === 409 && x.j.cur !== undefined) { tries[k] = 0; resolve(k, x.j.cur); return; }
+        else if (x.s === 400 || x.s === 413) { return; }  // 形が合わない値は送り直しても通らない（画面の側で上限を守る）
+        else throw new Error('status ' + x.s);
+        if (again[k] || nv(ls.getItem(k)) !== v) { again[k] = 0; put(k); }
+      })
+      .catch(function () {
+        busy[k] = null;
+        var n = tries[k] = (tries[k] || 0) + 1;  // 届かなかった: 2・4・8…秒（最長 1 分）あけて送り直す。値は端末に残っていて、次に開いた時も送る
+        wait[k] = setTimeout(function () { send(k); }, Math.min(60000, 1000 * Math.pow(2, n)));
+      });
+    return busy[k];
+  }
+  function put(k) { clearTimeout(wait[k]); wait[k] = setTimeout(function () { send(k); }, 600); }
+  function flush(keep) { return Promise.all(Object.keys(wait).map(function (k) { return send(k, keep); })); }
+  // ページを離れる・隠れる時は待たずに送る
+  addEventListener('pagehide', function () { flush(true); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(true); });
+  // 端末に書いた時刻を覚えておき、ログイン中ならサーバーにも送る
+  Storage.prototype.setItem = function (k, v) {
+    raw.call(this, k, v);
+    if (this === ls && KEYS.test(k)) { raw.call(ls, T + k, String(Date.now())); if (me) put(k); }
+  };
+  function sync(u) {
+    var own = ls.getItem(OWN);
+    if (own && own !== u) forget(false);  // 前に別のアカウントが使っていた端末: その人の保存は混ぜない
+    raw.call(ls, OWN, u);
+    return fetch('/api/state', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+      var s = j.state || {}, keys = Object.keys(s).filter(function (k) { return KEYS.test(k); }), changed = false;
+      syncedKeys().forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+      keys.forEach(function (k) { if (resolve(k, s[k] || null)) changed = true; });
+      // 画面は読み込み時の保存で描いているので、合わせて変わった時は 1 度だけ読み直す
+      if (changed && !sessionStorage.getItem('gn-synced')) { sessionStorage.setItem('gn-synced', '1'); location.reload(); }
+    });
+  }
+  function post(url, method, keepLocal) {
+    // 送りかけの変更を送り切ってから（最長 3 秒）
+    var done = Promise.race([flush(false), new Promise(function (r) { setTimeout(r, 3000); })]);
+    return done.then(function () { return fetch(url, { method: method, credentials: 'same-origin' }); }).then(function () {
+      me = false; forget(keepLocal); sessionStorage.removeItem('gn-synced'); location.reload();
+    });
+  }
+  // メニュー（本体の #sheet・旅マップの #gmenu）の一番上にログイン・ログアウト
+  function menu() {
+    var ul = document.querySelector('#sheet ul, #gmenu ul');
+    if (!ul || ul.querySelector('.acct')) return;
+    var li = document.createElement('li'); li.className = 'acct';
+    var back = encodeURIComponent(location.pathname + location.hash);
+    // ログインは小さなカプセル、右に「アカウントを作成」。どちらも Google の画面へ（初めての人はそこで作られる）
+    var g = '/api/auth/google?back=' + back;
+    li.innerHTML = me
+      ? '<div class="acr"><a class="pill" href="#" data-out>ログアウト</a><button type="button" class="acx" data-del>アカウントを削除</button></div>'
+        + '<div class="acr"><span></span><button type="button" class="acx" data-outall>ほかの端末からもログアウト</button></div>'
+        + '<p class="acn">Google でログイン中。保存と旅程はほかの端末でも見られます。ログアウトすると、この端末からは保存と旅程が消えます（もう一度ログインすると戻ります）。</p>'
+      : '<div class="acr"><a class="pill on" href="' + g + '">ログイン</a><a class="acx" href="' + g + '&new=1">アカウントを作成</a></div>'
+        + '<p class="acn">Google アカウントで。保存と旅程を、スマホと PC など別の端末でも見られます。メールアドレスなどの個人情報は受け取りません。</p>';
+    ul.insertBefore(li, ul.firstChild);
+    li.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-out]')) { ev.preventDefault(); post('/api/auth/logout', 'POST', false); }
+      if (ev.target.closest('[data-outall]') && confirm('この端末を含め、ログインしているすべての端末からログアウトします。よろしいですか？')) post('/api/auth/logout?all=1', 'POST', false);
+      if (ev.target.closest('[data-del]') && confirm('アカウントと、サーバーに保存した内容を削除します。この端末の保存は残ります。よろしいですか？')) post('/api/me', 'DELETE', true);
+    });
+  }
+  var css = document.createElement('style');
+  css.textContent = '.acct{padding:14px 0 4px}.acct .acr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px}.acct .acr+.acr{margin-top:8px}'
+    + '.acct .pill{display:inline-block;padding:6px 18px;border:1px solid currentColor;border-radius:999px;font-size:13px;line-height:1.4;letter-spacing:.04em;text-decoration:none;color:inherit}.acct .pill.on{background:#111;border-color:#111;color:#fff}'
+    + '.acct .acx{border:0;background:none;padding:0;font:inherit;font-size:12px;color:#767676;text-decoration:underline;cursor:pointer}'
+    + '.acct .acn{display:block;margin:10px 2px 18px;font-size:12px;line-height:1.7;color:#767676}';
+  document.head.appendChild(css);
+  // ログインした端末にだけ目印の Cookie がある。無い人（ほとんどの閲覧）は /api を呼ばない＝ Functions の無料枠を使わない
+  if (!/(?:^|;\s*)gn_in=1/.test(document.cookie)) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', menu); else menu(); return; }
+  fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : { in: false }; })
+    .then(function (j) { me = !!j.in && typeof j.u === 'string' && !!j.u; menu(); if (me) return sync(j.u); })
+    .catch(function () {}); // /api が無い所（旅マップ単体のプレビュー）では何もしない
+  if (window.__gnSyncTest) window.__gnSyncTest({ flush: flush, post: post, menu: menu });  // ops/sync_test.mjs から操作するためだけ（本番では無い）
+})();
