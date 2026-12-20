@@ -47,3 +47,4 @@ Allow: /
 
 Sitemap: https://www.goodnorm.com/sitemap.xml
 Sitemap: https://www.goodnorm.com/guide/helsinki/sitemap.xml
+Sitemap: https://www.goodnorm.com/guide/hawaii/sitemap.xml

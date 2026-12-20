@@ -99,8 +99,12 @@
       var s = j.state || {}, keys = Object.keys(s).filter(function (k) { return KEYS.test(k); }), changed = false;
       syncedKeys().forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
       keys.forEach(function (k) { if (resolve(k, s[k] || null)) changed = true; });
-      // 画面は読み込み時の保存で描いているので、合わせて変わった時は 1 度だけ読み直す
-      if (changed && !sessionStorage.getItem('gn-synced')) { sessionStorage.setItem('gn-synced', '1'); location.reload(); }
+      // 画面は読み込み時の保存で描いているので、合わせて変わった時は読み直す。
+      // 止めるのは「読み直した直後のページ」の 1 回だけ（無限に読み直さない）。印はそのページで外すので、同じタブの 2 回目以降の同期でも
+      // 読み直す（#156 3: 印がタブの間ずっと残り、ほかの端末の変更を取り込んでも古い画面のままで、古い画面から上書きしうる）
+      var just = +(sessionStorage.getItem('gn-synced') || 0), now = Date.now();
+      sessionStorage.removeItem('gn-synced');
+      if (changed && !(now - just < 15000)) { sessionStorage.setItem('gn-synced', String(now)); location.reload(); }
     });
   }
   function post(url, method, keepLocal) {

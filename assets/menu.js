@@ -183,6 +183,8 @@
 // ハンバーガーメニュー: 開く・閉じる（Esc・面の外の操作・項目を押した時も閉じる）
 (function () {
   var b = document.querySelector(".burger"), s = document.getElementById("sheet");
+  // マイ旅程は最後に開いた旅マップの都市へ（旅マップが公開の都市でだけ gn-guide-last を書く）
+  try { var gl = localStorage.getItem("gn-guide-last"), mt = document.querySelector("[data-mytrip]"); if (mt && /^[a-z0-9-]{1,32}$/.test(gl || "")) mt.href = "/guide/" + gl + "/#mytrip"; } catch (e) {}
   if (!b || !s) return;
   function set(open) {
     // 面は画面に固定し、開く時点のヘッダーの下端から出す（スクロールした後でも画面内に出るように）
