@@ -169,3 +169,16 @@ html.menu-open{overflow:hidden}
 .course .cofig figure figcaption{padding:6px var(--edge,12px) 0;font-size:11px;color:#767676}.course .cofig figure figcaption a{color:inherit}.course .cofig>figure img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
 .cogaln{margin:4px var(--edge,12px) 0;font-size:11px;color:#767676;text-align:right}
 @media(min-width:900px){.cogal figure{flex-basis:70%}}
+.sthing h3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.sthing h3 .fno{margin-right:0}
+.sprio{font-size:11px;font-weight:400;letter-spacing:.04em;padding:2px 8px;border:1px solid currentColor;border-radius:99px;opacity:.7}
+.sthtiles{margin-top:8px}
+.stbl{overflow-x:auto;margin:8px 0}.stbl table{border-collapse:collapse;width:100%;font-size:13px}
+.stbl th,.stbl td{border-bottom:1px solid #e6e6e6;padding:10px 8px;text-align:left;vertical-align:top}.stbl thead th{font-weight:600;font-size:12px;color:#767676}
+.schk{list-style:none;padding:0;margin:8px 0;columns:2;column-gap:16px}.schk li{break-inside:avoid;padding:6px 0;border-bottom:1px solid #eee}.schk label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.schk input{width:18px;height:18px;accent-color:#222}
+@media(max-width:600px){.schk{columns:1}}
+.sgrp{margin:24px 0 4px;font-size:12px;letter-spacing:.08em;color:#767676}
+.sill{margin:12px 0 8px}.sill img{display:block;height:153px;width:auto;max-width:100%;object-fit:contain;margin:0 auto}
+.cosum .ptoc,.cocard .ptoc{margin-top:22px}
+.cosum .coli small,.cocard .coli small{margin-left:auto;font-size:12px;color:#767676;white-space:nowrap}
+.tvtx .schkh{margin-top:32px}
