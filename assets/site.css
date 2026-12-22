@@ -160,3 +160,12 @@ html.menu-open{overflow:hidden}
 .cotoc{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.cotoc a{min-height:40px;font-size:14px}.cocau{margin:10px 0 0;font-size:12px;line-height:1.7;color:#555}
 .cosum .cost{grid-template-columns:repeat(3,1fr);gap:8px;line-height:1.5}
 .cosum .coattr{margin:4px 0 0;font-size:10px;line-height:1.5;color:#767676;text-align:right}.cotoc{grid-auto-flow:column;grid-template-rows:repeat(5,auto)}
+/* 1 本の記事に複数のコース（12-22 ハワイの夜） */
+.cotoc2{margin:14px 0 0;padding:0;list-style:none}.cotoc2 li+li{border-top:1px solid #ddd}.cotoc2 a{display:grid;grid-template-columns:auto 1fr;column-gap:12px;padding:12px 0;color:#111;text-decoration:none}
+.cotoc2 .fno{grid-row:span 2;font-size:13px;color:#767676;padding-top:2px}.cotoc2 b{font-size:15px;font-weight:500;line-height:1.5}.cotoc2 small{font-size:12px;color:#767676}
+.comet{margin:0 0 1em;font-size:12.5px;color:#767676;letter-spacing:.04em}.cosec .coin{padding-top:12px}.cosec .cocard{margin-left:0;margin-right:0}
+.cogal{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.cogal::-webkit-scrollbar{display:none}
+.cogal figure{flex:0 0 88%;margin:0;scroll-snap-align:start}.cogal figure img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#f4f4f4}
+.course .cofig figure figcaption{padding:6px var(--edge,12px) 0;font-size:11px;color:#767676}.course .cofig figure figcaption a{color:inherit}.course .cofig>figure img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.cogaln{margin:4px var(--edge,12px) 0;font-size:11px;color:#767676;text-align:right}
+@media(min-width:900px){.cogal figure{flex-basis:70%}}
