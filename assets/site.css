@@ -156,3 +156,7 @@ html.menu-open{overflow:hidden}
 .cobs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}.cob{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid #d6d6d6;border-radius:999px;color:#111;text-decoration:none;font-size:13px;background:#fff}
 .cowalk{display:flex;align-items:center;gap:8px;margin:22px 0 0;font-size:13px;color:#555}.cowalk span{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#f1f1f1}
 .cosum{margin:22px 0 0;padding:18px 18px 16px;border-radius:14px;background:#f4f4f4;max-width:34em}.cosum dl{display:grid;grid-template-columns:5.5em 1fr;gap:6px 10px;margin:8px 0 0;font-size:13px;line-height:1.7}.cosum dt{color:#767676}.cosum dd{margin:0}.cosum .cojump{display:inline-block;margin-top:12px;color:#111;font-size:13px}
+.cosum{max-width:40em}.cosum .comap{margin-top:12px}.cosum .cost{margin-top:14px}.cosum .cor{margin:10px 0 0;font-size:12.5px;color:#555}
+.cotoc{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.cotoc a{min-height:40px;font-size:14px}.cocau{margin:10px 0 0;font-size:12px;line-height:1.7;color:#555}
+.cosum .cost{grid-template-columns:repeat(3,1fr);gap:8px;line-height:1.5}
+.cosum .coattr{margin:4px 0 0;font-size:10px;line-height:1.5;color:#767676;text-align:right}.cotoc{grid-auto-flow:column;grid-template-rows:repeat(5,auto)}
