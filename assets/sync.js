@@ -128,7 +128,12 @@
         + '<p class="acn">Google でログイン中。保存と旅程はほかの端末でも見られます。ログアウトすると、この端末からは保存と旅程が消えます（もう一度ログインすると戻ります）。</p>'
       : '<div class="acr"><a class="pill on" href="' + g + '">ログイン</a><a class="acx" href="' + g + '&new=1">アカウントを作成</a></div>'
         + '<p class="acn">Google アカウントで。保存と旅程を、スマホと PC など別の端末でも見られます。メールアドレスなどの個人情報は受け取りません。</p>';
-    ul.insertBefore(li, ul.firstChild);
+    // 旅マップのメニューは一番下にログイン（12-22 前田さん）。本体のメニューは今まで通り一番上
+    var at = document.getElementById('gacct');
+    if (at) {
+      if (!me) li.innerHTML = '<a class="one" href="' + g + '"><span class="sk"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="10" r="2.800"/><path d="M6.500 18.300a6.500 6.500 0 0 1 11 0"/></svg>ログイン・アカウント作成</span></a>';
+      at.replaceWith(li);
+    } else ul.insertBefore(li, ul.firstChild);
     li.addEventListener('click', function (ev) {
       if (ev.target.closest('[data-out]')) { ev.preventDefault(); post('/api/auth/logout', 'POST', false); }
       if (ev.target.closest('[data-outall]') && confirm('この端末を含め、ログインしているすべての端末からログアウトします。よろしいですか？')) post('/api/auth/logout?all=1', 'POST', false);
