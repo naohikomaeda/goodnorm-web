@@ -20,6 +20,8 @@ html{-webkit-tap-highlight-color:transparent}body{overflow-x:clip}.feedpage>:not
 .ph{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.ph img{transition:transform .25s}.ph.pressing img{transform:scale(.97);transition-delay:.12s}
 .like{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;width:34px;margin-left:-8px}
 .like svg,.acts svg,.hmenu svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.like.on svg,[data-act=like][aria-pressed=true] svg{fill:currentColor}
+/* 保存の色（共通のトークン・旅マップと同じ値は site/guide/build_map.py の SAVE_OFF・SAVE_ON）。未保存はグレーの線、保存済みはマスタードで塗る（12-28 前田さん） */
+:root{--save-off:#777777;--save-on:#B29A52}.like svg,[data-act=like] svg{color:var(--save-off)}.like.on svg,[data-act=like][aria-pressed=true] svg{color:var(--save-on)}
 html.held{overflow:hidden}
 .hold{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(17,17,17,.62);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.hold::backdrop{background:none}
 .hpic{position:absolute;object-fit:contain;background:#fff;transform-origin:0 0;border-radius:6px}
