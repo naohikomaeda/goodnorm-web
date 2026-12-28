@@ -131,7 +131,8 @@
     // 旅マップのメニューは一番下にログイン（12-22 前田さん）。本体のメニューは今まで通り一番上
     var at = document.getElementById('gacct');
     if (at) {
-      if (!me) li.innerHTML = '<a class="one" href="' + g + '"><span class="sk"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="10" r="2.800"/><path d="M6.500 18.300a6.500 6.500 0 0 1 11 0"/></svg>ログイン・アカウント作成</span></a>';
+      // 旅マップは右上の人のアイコンの中に「無料アカウントを作成」と「ログイン」（12-28 前田さん）。行き先は本体と同じ。12-28 改: 押す所は 1 つ「Google で続ける」（作成とログインは同じ Google の画面）。G は Google の正式のロゴ。見た目は旅マップ側の CSS
+      if (!me) li.innerHTML = '<a class="acgo" href="' + g + '"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.570-4.220-13.470-9.910l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Google で続ける</a>';
       at.replaceWith(li);
     } else ul.insertBefore(li, ul.firstChild);
     li.addEventListener('click', function (ev) {
@@ -142,10 +143,17 @@
   }
   var css = document.createElement('style');
   css.textContent = '.acct{padding:14px 0 4px}.acct .acr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px}.acct .acr+.acr{margin-top:8px}'
-    + '.acct .pill{display:inline-block;padding:6px 18px;border:1px solid currentColor;border-radius:999px;font-size:13px;line-height:1.4;letter-spacing:.04em;text-decoration:none;color:inherit}.acct .pill.on{background:#111;border-color:#111;color:#fff}'
+    + '.acct .pill{display:inline-block;padding:6px 18px;border:1px solid currentColor;border-radius:999px;font-size:13px;line-height:1.4;letter-spacing:.04em;text-decoration:none;color:inherit}.acct .pill.on{background:var(--ac,#111);border-color:var(--ac,#111);color:var(--aci,#fff)}'
     + '.acct .acx{border:0;background:none;padding:0;font:inherit;font-size:12px;color:#767676;text-decoration:underline;cursor:pointer}'
     + '.acct .acn{display:block;margin:10px 2px 18px;font-size:12px;line-height:1.7;color:#767676}';
   document.head.appendChild(css);
+  // ログイン直後だけ callback が置く目印（signup / login）。GA4 に 1 回送って消す（KPI: 登録者数・#267）
+  var ev = (document.cookie.match(/(?:^|;\s*)gn_ev=(signup|login)/) || [])[1];
+  if (ev) {
+    document.cookie = 'gn_ev=; Path=/; Secure; SameSite=Lax; Max-Age=0';
+    var send = function () { try { if (window.gtag && localStorage.getItem('gn_internal') !== '1') gtag('event', ev === 'signup' ? 'sign_up' : 'login', { method: 'Google' }); } catch (e) {} };
+    if (document.readyState === 'complete') send(); else addEventListener('load', send);
+  }
   // ログインした端末にだけ目印の Cookie がある。無い人（ほとんどの閲覧）は /api を呼ばない＝ Functions の無料枠を使わない
   if (!/(?:^|;\s*)gn_in=1/.test(document.cookie)) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', menu); else menu(); return; }
   fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : { in: false }; })
