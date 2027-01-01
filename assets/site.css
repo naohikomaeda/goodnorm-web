@@ -176,7 +176,6 @@ html.menu-open{overflow:hidden}
 .cogal{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.cogal::-webkit-scrollbar{display:none}
 .cogal figure{flex:0 0 88%;margin:0;scroll-snap-align:start}.cogal figure img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#f4f4f4}
 .course .cofig figure figcaption{padding:6px var(--edge,12px) 0;font-size:11px;color:#767676}.course .cofig figure figcaption a{color:inherit}.course .cofig>figure img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
-.cogaln{margin:4px var(--edge,12px) 0;font-size:11px;color:#767676;text-align:right}
 @media(min-width:900px){.cogal figure{flex-basis:70%}}
 .sthing h3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.sthing h3 .fno{margin-right:0}
 .sprio{font-size:11px;font-weight:400;letter-spacing:.04em;padding:2px 8px;border:1px solid currentColor;border-radius:99px;opacity:.7}
@@ -192,3 +191,25 @@ html.menu-open{overflow:hidden}
 .cosum .coli small,.cocard .coli small{margin-left:auto;font-size:12px;color:#767676;white-space:nowrap}
 .tvtx .schkh{margin-top:32px}
 .bguide{margin:8px var(--edge,12px) 40px;padding-top:18px;border-top:1px solid #e5e5e5}.bguide h2{margin:0 0 10px;font-size:13px;font-weight:500;letter-spacing:.12em;color:#555}.bguide ul{list-style:none;margin:0;padding:0}.bguide a{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee;color:#111;text-decoration:none}.bguide b{font-weight:500;font-size:14px}.bguide small{font-size:11px;color:#767676;white-space:nowrap}
+/* 特集に移した読み物（旅の準備の原稿・essay）。特集（course）の部品そのままに、章の見出しは明朝、読み物だけにある図・地図・出典を足す（01-02 前田さん「もう一度、北欧へ。は特集とスタイルを揃える」） */
+.essay .tvc>h2{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:21px;line-height:1.6;letter-spacing:.06em}.essay .tvc>h2 .fno{flex:none}
+.essay .fcopy h1 .flead1{display:block;margin-top:18px;letter-spacing:.04em}
+.essay .tvtx h3{margin:36px 0 12px;font-size:18px;line-height:1.6}.essay .tvtx>h3:first-child{margin-top:8px}
+.essay .tvfig{margin-top:18px}.essay .tvfig figure{position:relative;margin:0}.essay .cofig.cnat img{aspect-ratio:auto;object-fit:contain;background:none}
+.essay .pcrd,.essay .pplace{position:absolute;right:6px;bottom:4px;font-size:9px;line-height:1.4;color:#fff;opacity:.85;text-shadow:0 0 3px #111;pointer-events:none}
+.essay .tvtx p.link,.essay .tvtx p.note{margin:0 0 1em;font-size:12px;line-height:1.8;color:#767676;word-break:break-all}.essay .tvtx p.link a{color:inherit}
+.essay p.see{position:relative;margin:18px 0;padding:12px 14px;border:1px solid #e6e6e6;max-width:34em}.essay p.see small{display:block;margin-bottom:4px;font-size:12px;color:#767676}.essay p.see strong{position:relative;display:block;font-weight:500;line-height:2;font-size:14px}
+.essay a.plink{color:inherit;text-decoration:none}.essay a.plink::after{content:"";position:absolute;inset:0}.essay .pgo{margin-left:6px;font-weight:400;color:#767676}
+.essay .panel{margin:18px 0;padding:16px 18px;border:1px solid #e6e6e6;border-radius:10px;max-width:34em}.essay .panel .pt{display:block;margin:0 0 4px;font-size:14px;font-weight:500;color:#111}
+.essay .wc-sub{display:block;margin:0 0 10px;font-size:12px;color:#767676}.essay .wc-src{margin:12px 0 0;font-size:11.5px;line-height:1.7;color:#767676}
+.essay .ix{margin:10px 0}.essay .ix>div{display:flex;justify-content:space-between;gap:8px;font-size:13px}.essay .ix b{font-weight:500;font-variant-numeric:tabular-nums}
+.essay i.bar{display:flex;height:8px;margin:6px 0;border-radius:99px;background:#efefef;overflow:hidden}.essay i.bar>i{display:block;height:100%;background:#9aa5ae}
+.essay .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin:10px 0 4px}.essay .stats small{display:block;font-size:12px;line-height:1.5;color:#767676}.essay .stats .big{display:block;margin:2px 0 4px;font-size:22px;font-weight:500;line-height:1.35;font-variant-numeric:tabular-nums}
+.essay .fimap{margin:28px 0 0}.essay .fimap svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+.essay .fimap .sea,.essay .fimap .lk{fill:#e3e6e8}.essay .fimap .lk{stroke:none}.essay .fimap .nb{fill:#f4f2ec;stroke:#e6e6e6;stroke-width:.5}.essay .fimap .fi{fill:#d4dbd6;stroke:#829086;stroke-width:.6}
+.essay .fimap .pt{fill:#111;stroke:#fff;stroke-width:1.2}.essay .fimap .arc{stroke:#d2b1aa;stroke-width:1;stroke-dasharray:4 3}.essay .fimap .sc{stroke:#111;stroke-width:1.5}
+.essay .fimap text{fill:#111;font-size:11px;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.essay .fimap .sb,.essay .fimap .arct{font-size:9.5px;fill:#767676}.essay .fimap .rg{font-size:10px;fill:#767676;letter-spacing:.3em}
+.essay .fimap figcaption{margin-top:6px;font-size:12px;color:#767676;text-align:center}.essay .fimap figcaption small{display:block;font-size:10px}
+.essay .tvend .cocard{margin:0 0 36px}.essay .tvend p.note{margin:0 0 6px;font-size:12px;color:#767676}.essay .srcs{margin:0 0 14px;padding-left:1.4em;font-size:12px;line-height:1.9;color:#555}.essay .srcs a{color:inherit}
+.essay .pcredits{padding:0 0 14px;font-size:11px;line-height:1.7;color:#767676}.essay .pcredits-h{margin:0 0 6px}.essay .pcredits ol{margin:0;padding-left:1.6em}.essay .pcredits a{color:inherit}
+.essay .fold{border-top:1px solid #e6e6e6}.essay .fold:last-child{border-bottom:1px solid #e6e6e6}.essay .fold>summary{display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-size:13px;color:#555;list-style:none;cursor:pointer}.essay .fold>summary::-webkit-details-marker{display:none}.essay .fold>summary::after{content:"+";font-size:20px;font-weight:300;line-height:1;color:#767676}.essay .fold[open]>summary::after{content:"\2212"}
