@@ -13,7 +13,7 @@
 // - 送るのは書いてから 0.6 秒後。ページを離れる時は待たずに送る（keepalive）。失敗したら間を空けて送り直す
 (function () {
   var KEYS = /^(likes|gn-guide-(saved|trip)-[a-z0-9-]{1,32})$/, T = 'gn-sync-t:', B = 'gn-sync-b:', OWN = 'gn-sync-owner';
-  var me = false, wait = {}, busy = {}, again = {}, tries = {};
+  var me = false, mail = 'none', ask = false, wait = {}, busy = {}, again = {}, tries = {};
   var raw = Storage.prototype.setItem, ls = window.localStorage;
   function nv(v) { return v == null ? 'null' : v; }
   function parse(v) { try { return JSON.parse(v); } catch (e) { return null; } }
@@ -125,9 +125,10 @@
     li.innerHTML = me
       ? '<div class="acr"><a class="pill" href="#" data-out>ログアウト</a><button type="button" class="acx" data-del>アカウントを削除</button></div>'
         + '<div class="acr"><span></span><button type="button" class="acx" data-outall>ほかの端末からもログアウト</button></div>'
+        + mailRow()
         + '<p class="acn">Google でログイン中。保存と旅程はほかの端末でも見られます。ログアウトすると、この端末からは保存と旅程が消えます（もう一度ログインすると戻ります）。</p>'
       : '<div class="acr"><a class="pill on" href="' + g + '">ログイン</a><a class="acx" href="' + g + '&new=1">アカウントを作成</a></div>'
-        + '<p class="acn">Google アカウントで。保存と旅程を、スマホと PC など別の端末でも見られます。メールアドレスなどの個人情報は受け取りません。</p>';
+        + '<p class="acn">Google アカウントで。保存と旅程を、スマホと PC など別の端末でも見られます。メールアドレスは、アカウントの管理と大切なお知らせに使います。</p>';
     // 旅マップのメニューは一番下にログイン（12-22 前田さん）。本体のメニューは今まで通り一番上
     var at = document.getElementById('gacct');
     if (at) {
@@ -136,16 +137,62 @@
       at.replaceWith(li);
     } else ul.insertBefore(li, ul.firstChild);
     li.addEventListener('click', function (ev) {
+      var mt = ev.target.closest('[data-mail]');
+      if (mt) { ev.preventDefault(); setMail(mt.getAttribute('data-mail') === 'on').then(function () { li.remove(); menu(); }); return; }
       if (ev.target.closest('[data-out]')) { ev.preventDefault(); post('/api/auth/logout', 'POST', false); }
       if (ev.target.closest('[data-outall]') && confirm('この端末を含め、ログインしているすべての端末からログアウトします。よろしいですか？')) post('/api/auth/logout?all=1', 'POST', false);
       if (ev.target.closest('[data-del]') && confirm('アカウントと、サーバーに保存した内容を削除します。この端末の保存は残ります。よろしいですか？')) post('/api/me', 'DELETE', true);
     });
   }
+  // お知らせのメール（#396）。メールアドレスがある人は受け取る・止めるの切り替え、無い既存の人は Google の確認を通って記録する
+  function mailRow() {
+    var back = encodeURIComponent(location.pathname + location.hash);
+    if (mail === 'none') return '<div class="acr"><span class="acm">季節のお便り（メール）</span><a class="acx" href="/api/auth/google?mail=1&back=' + back + '">受け取りを希望する</a></div>';
+    return '<div class="acr"><span class="acm">季節のお便り: ' + (mail === 'on' ? '受け取る' : '受け取らない') + '</span><button type="button" class="acx" data-mail="' + (mail === 'on' ? 'off' : 'on') + '">' + (mail === 'on' ? '止める' : '受け取る') + '</button></div>';
+  }
+  function setMail(on) {
+    return fetch('/api/mail', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on: on }) })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.mail) mail = j.mail; });
+  }
+  // ログイン中の人に 1 回だけ出すお知らせ（#396）。新規登録の直後は「お知らせのメール」の選択、既存の人はメールアドレスの扱いの変更
+  function notice(kind) {
+    if (document.getElementById('gn-mailn')) return;
+    var d = document.createElement('dialog'); d.id = 'gn-mailn'; d.className = 'mailn'; d.tabIndex = -1; d.autofocus = true;  // 開いた時は面に焦点を置く（リンクに枠を出さない。Tab で移れば枠が出る）
+    var back = encodeURIComponent(location.pathname + location.hash);
+    // 編集部から読者への招待状（2027-01-01 前田さん）: 角丸・枠線・影なし、見出しは特集と同じ明朝、閉じるは右上
+    var head = '<div class="mt"><span class="mlogo">goodnorm</span><button type="button" class="mx" data-no aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
+    d.innerHTML = kind === 'new'
+      ? head + '<h2 class="mh">暮らしと旅の、<br>季節のお便り。</h2>'
+        + '<p class="md">新しい特集、旅先で出会った場所、暮らしの中で見つけた素敵なものをお届けします。</p>'
+        + '<button type="button" class="mp" data-yes>お便りを受け取る</button><button type="button" class="ml" data-no>今は受け取らない</button>'
+        + '<p class="mf">配信設定はいつでも変更できます。</p>'
+      : head + '<h2 class="mh">メールアドレスの取り扱いについて</h2>'
+        + '<p class="md">今後、新しい特集や旅の情報をお届けするため、希望される方のメールアドレスを取得する機能を追加します。</p>'
+        + '<p class="md">メールの受け取りは任意です。登録しなくても、これまでどおり保存や旅程作成の機能をご利用いただけます。</p>'
+        + '<p class="md"><a class="mk" href="/privacy/">プライバシーポリシーの変更内容</a></p>'
+        + '<a class="mp" href="/api/auth/google?mail=1&back=' + back + '">メールの受け取りを希望する</a><button type="button" class="ml" data-no>今は登録しない</button>';
+    d.addEventListener('click', function (e) {
+      if (e.target.closest('[data-yes]')) { setMail(true).then(function () { d.close(); d.remove(); }); }
+      if (e.target.closest('[data-no]')) {
+        if (kind === 'old') fetch('/api/mail', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ notice: 'later' }) });
+        d.close(); d.remove();
+      }
+    });
+    document.body.appendChild(d); d.showModal(); d.focus();
+  }
   var css = document.createElement('style');
   css.textContent = '.acct{padding:14px 0 4px}.acct .acr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px}.acct .acr+.acr{margin-top:8px}'
     + '.acct .pill{display:inline-block;padding:6px 18px;border:1px solid currentColor;border-radius:999px;font-size:13px;line-height:1.4;letter-spacing:.04em;text-decoration:none;color:inherit}.acct .pill.on{background:var(--ac,#111);border-color:var(--ac,#111);color:var(--aci,#fff)}'
     + '.acct .acx{border:0;background:none;padding:0;font:inherit;font-size:12px;color:#767676;text-decoration:underline;cursor:pointer}'
-    + '.acct .acn{display:block;margin:10px 2px 18px;font-size:12px;line-height:1.7;color:#767676}';
+    + '.acct .acn{display:block;margin:10px 2px 18px;font-size:12px;line-height:1.7;color:#767676}.acct .acm{font-size:13px}'
+    + '.mailn{width:min(92vw,440px);max-width:none;border:0;border-radius:0;box-shadow:none;padding:24px 36px 24px;background:#fff;color:#111;font-size:14px;line-height:1.9}.mailn::backdrop{background:rgba(0,0,0,.35)}.mailn:focus{outline:0}'
+    + '.mailn .mt{display:flex;align-items:center;justify-content:space-between;margin:0 -10px 28px 0}.mailn .mlogo{font-size:20px;font-weight:600;letter-spacing:-.01em}'
+    + '.mailn .mx{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;background:none;padding:0;color:#111;cursor:pointer}.mailn .mx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}'
+    + '.mailn .mh{margin:0 0 16px;font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;font-size:24px;font-weight:500;line-height:1.55;letter-spacing:.04em}'
+    + '.mailn .md{margin:0 0 14px;color:#555}.mailn .mk{color:#767676;font-size:13px}'
+    + '.mailn .mp{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:22px;border:0;border-radius:0;background:#111;color:#fff;font:inherit;font-size:15px;letter-spacing:.04em;text-decoration:none;cursor:pointer}'
+    + '.mailn .ml{display:block;width:100%;margin-top:4px;padding:14px 0;border:0;background:none;font:inherit;font-size:14px;color:#555;cursor:pointer}'
+    + '.mailn .mf{margin:2px 0 0;text-align:center;font-size:12px;color:#767676}';
   document.head.appendChild(css);
   // ログイン直後だけ callback が置く目印（signup / login）。GA4 に 1 回送って消す（KPI: 登録者数・#267）
   var ev = (document.cookie.match(/(?:^|;\s*)gn_ev=(signup|login)/) || [])[1];
@@ -157,7 +204,16 @@
   // ログインした端末にだけ目印の Cookie がある。無い人（ほとんどの閲覧）は /api を呼ばない＝ Functions の無料枠を使わない
   if (!/(?:^|;\s*)gn_in=1/.test(document.cookie)) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', menu); else menu(); return; }
   fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : { in: false }; })
-    .then(function (j) { me = !!j.in && typeof j.u === 'string' && !!j.u; menu(); if (me) return sync(j.u); })
+    .then(function (j) {
+      me = !!j.in && typeof j.u === 'string' && !!j.u;
+      if (me) { mail = ['none', 'off', 'on'].indexOf(j.mail) >= 0 ? j.mail : 'none'; ask = j.ask === true; }
+      menu();
+      // 新規登録の直後（メールアドレスあり・まだ OFF）は受け取るかを 1 回だけ聞く。既存の人で、まだお知らせを見ていない人にはお知らせ（#396）。
+      // 同期を先に始め、お知らせが失敗しても同期は止めない
+      var done = me ? sync(j.u) : null;
+      try { if (me && ev === 'signup' && mail === 'off') notice('new'); else if (me && ask) notice('old'); } catch (e) {}
+      return done;
+    })
     .catch(function () {}); // /api が無い所（旅マップ単体のプレビュー）では何もしない
   if (window.__gnSyncTest) window.__gnSyncTest({ flush: flush, post: post, menu: menu });  // ops/sync_test.mjs から操作するためだけ（本番では無い）
 })();
